@@ -42,7 +42,7 @@
 - [ ] 사용자 시나리오(서비스 검증)가 동작한다: `___`
 - [ ] 테스트가 통과한다: `___`
 - [ ] 문서·이력표·STATUS가 최신이다
-- [ ] `node scripts/check-harness.mjs` 오류 0건 (문서 변경 시)
+- [ ] `python3 scripts/check_harness.py` 오류 0건 (문서 변경 시)
 
 ## 태스크 크기 기준
 

@@ -9,7 +9,7 @@
 2. **역할 스킬 1개만 읽는다.** 내 역할에 맞는 `.ai/skills/` 파일 하나만 읽고 움직인다 ([pm-plan](/.ai/skills/pm-plan.md) · [builder-code](/.ai/skills/builder-code.md) · [reviewer-audit](/.ai/skills/reviewer-audit.md) · [docs-sync](/.ai/skills/docs-sync.md)).
 3. **브랜치는 `task/S{세션}-{태스크순번}-{DEVICE}` → 태스크 PR `[NNNN-NN]` → `dev`.** 이슈 제목은 `[NNNN-TYPE] 요약`, 태스크 번호 = PR 번호(`P{PR}`), 승급 PR은 `[NNNN-승급] …`. 세션은 싱글톤이고 여러 세션이 동시에 돌 수 있다. `dev → stg`는 `#태스크승급`(열린 승급 PR 1개 재사용·merge commit·CI 초록 후)으로, **`stg → main`은 계획 종료 시 보스 승인 후에만** 한다. `main` 직접 커밋·머지 금지. 규칙 전문: [03.브랜치_및_배포관리정책](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md).
 4. **비밀값은 저장소에 남기지 않는다.** `.env`, `*.jks`, `*.keystore`, `google-services.json`, API 키·비밀번호는 커밋·문서·이슈·PR에 쓰지 않는다. 저장소에는 `.env.example`만 둔다.
-5. **문서는 `docs/` 규칙을 따른다.** 상단 `status` front matter, 저장소 상대경로 링크(로컬 절대경로·`file://` 금지), 하단 9컬럼 작업 이력표, 6대 분류(`00.프로젝트`~`05.학습`)·최대 2단계 깊이·모든 폴더 `README_주제.md`. PR 전에 `node scripts/check-harness.mjs` 통과.
+5. **문서는 `docs/` 규칙을 따른다.** 상단 `status` front matter, 저장소 상대경로 링크(로컬 절대경로·`file://` 금지), 하단 9컬럼 작업 이력표, 6대 분류(`00.프로젝트`~`05.학습`)·최대 2단계 깊이·모든 폴더 `README_주제.md`. PR 전에 `python3 scripts/check_harness.py` 통과.
 6. **데이터는 표준을 따른다.** UUID v7 PK, 7대 감사 컬럼, Soft Delete, 물리 FK 미사용, 사용자 격리(RLS), 민감정보 등급별 처리 — [00.데이터표준정의서.md](/docs/02.설계/07.데이터/00.데이터표준정의서.md).
 7. **테스트는 서비스 시나리오로 증명한다.** 코드가 돌아가는지가 아니라 사용자 시나리오가 동작하는지를 검증한다. 통과 전에는 승급하지 않는다.
 
@@ -41,7 +41,7 @@
 
 - 비밀값·실제 개인정보(통화녹음, 문자 원문, 사진 원본)를 저장소·이슈·PR·문서에 남기지 않는다.
 - 보스 승인 없이 `stg → main` 승급, 파괴적 DB 변경(`DROP`, `TRUNCATE`, 권한 회수)을 하지 않는다.
-- 검사·테스트를 우회하거나 `scripts/check-harness.mjs` 예외를 몰래 넓히지 않는다.
+- 검사·테스트를 우회하거나 `scripts/check_harness.py` 예외를 몰래 넓히지 않는다.
 
 ## 마무리
 

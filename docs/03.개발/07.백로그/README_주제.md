@@ -1,7 +1,7 @@
 ---
 status: draft
 title: 백로그 주제 허브
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # 07.백로그 — 주제 허브
@@ -20,17 +20,21 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 출처 | 상태 | 담당 |
 | --- | --- | :---: | --- | :---: | --- |
-| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — `jk-tunnel`에 `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` 라우트 3개 등록, CNAME 3개 Proxied(`853230a5-4fc1-430e-bffc-ba91c9f7ed36.cfargotunnel.com`) 검증 완료(2026-12-19). (`jk-dev-net`, 컨테이너 `:3000`; Whisper `llok_whisper:8000` 내부 전용·호스트 루프백 `28070` 미노출) | P2 | [우분투 가이드 3.1](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | **완료** (2026-12-19) | 아지 (Pickle) |
-| BKL-INFRA-002 | `jkub` DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 실행 (dev `35432` / stg `45432` / prd `55432`) | P0 | [우분투 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 완료 (2026-12-19, `llok_*` RBAC·`db_ops` 적용) | 보스 |
-| BKL-INFRA-003 | Whisper STT 컨테이너 `llok_whisper` 설치·모델 선택·속도 측정 (`jk-dev-net`, `http://llok_whisper:8000`) | P1 | [우분투 가이드 4장](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 설치·기동 완료 (`127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 2차 | 보스 |
-| BKL-INFRA-004 | DB 포트(35432/45432/55432) 노출 범위 점검(공유기 포워딩/LAN 차단 검토) | P1 | [우분투 가이드 6장](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스/PM |
-| BKL-INFRA-005 | Whisper 이미지 태그 고정·업데이트/롤백 절차 문서화 | P2 | [우분투 가이드 4.5](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 인프라 |
+| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — `jk-tunnel`에 `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` 라우트 3개 등록, CNAME 3개 Proxied(`853230a5-4fc1-430e-bffc-ba91c9f7ed36.cfargotunnel.com`) 검증 완료(2026-12-19). (`jk-dev-net`, 컨테이너 `:3000`; Whisper `llok_whisper:8000` 내부 전용·호스트 루프백 `28070` 미노출) | P2 | [00.인프라_기준값](/docs/02.설계/01.인프라/00.인프라_기준값.md) | **완료** (2026-12-19) | 아지 (Pickle) |
+| BKL-INFRA-002 | `jkub` DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 실행 (dev `35432` / stg `45432` / prd `55432`) | P0 | [DB RBAC 설치 가이드](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) | 완료 (2026-12-19, `llok_*` RBAC·`db_ops` 적용) | 보스 |
+| BKL-INFRA-003 | Whisper STT 컨테이너 `llok_whisper` 설치·모델 선택·속도 측정 (`jk-dev-net`, `http://llok_whisper:8000`) | P1 | [Whisper STT 설치 가이드 4장](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 설치·기동 완료 (`127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 `BKL-INFRA-009` | 보스 |
+| BKL-INFRA-004 | DB 포트(35432/45432/55432) 노출 범위 점검(공유기 포워딩/LAN 차단 검토) | P1 | [서비스점검 체크리스트 6장](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) | 대기 | 보스/PM |
+| BKL-INFRA-005 | Whisper 이미지 태그 고정·업데이트/롤백 절차 문서화 | P2 | [Whisper STT 설치 가이드 4.5](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 대기 | 인프라 |
 | BKL-INFRA-006 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml) 등록 — 보스가 PR #2 브랜치에 등록(커밋 `c2901d6`), PR #2 CI `harness` 통과(SUCCESS) | P0 | 첫 PR | 완료 | 보스 |
+| BKL-INFRA-007 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml) 실행 명령을 `python3 scripts/check_harness.py` + `python3 -m unittest discover -s scripts -p "test_*.py"`로 전환(보스 GitHub 웹 수정) | P0 | 이슈 #5 · [P9 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | 대기 (보스) | 보스 |
+| BKL-INFRA-008 | `jkub` 기존 `moabogo` 서비스 포트·네트워크 회귀 확인 — [서비스점검 체크리스트 5.1](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) 실행 (이슈 #5 항목 5) | P1 | 이슈 #5 · [서비스점검 체크리스트](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) | 대기 (보스) | 보스 |
+| BKL-INFRA-009 | Whisper `medium` 1분 한국어 샘플 전사 속도 측정 (실시간 0.5배 이내 확인, 이슈 #5 항목 6) | P1 | [Whisper STT 설치 가이드 4.1](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 대기 (보스) | 보스 |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 대기 | PM |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | [PRD 9장](/docs/00.프로젝트/01-prd-초안.md) | 대기 | 보스/PM |
 | BKL-DATA-001 | llok 도메인 ERD·테이블 정의(수집 항목·타임라인·스냅샷·STT·동기화) | P1 | [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차) | 빌더 |
 | BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | [데이터 표준 5.4](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (3차) | 빌더/PM |
 | BKL-DATA-003 | 오프라인 동기화용 메타 컬럼(`sync_state_code` 등) 상세 정의 | P2 | [데이터 표준 5.6](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차) | 빌더 |
+| BKL-DATA-004 | UUID v7 기술 검증 PoC — Go(`google/uuid`) 생성·정렬, Kotlin 생성, Android Room 호환 (이슈 #5 항목 6) | P1 | 이슈 #5 · [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차 전) | 빌더 |
 | BKL-AND-001 | Android 프로젝트 골격·Gradle 버전 카탈로그·Compose 설정 | P1 | 0차 논의 | 대기 (1차) | 빌더 |
 | BKL-AND-002 | Android 런타임 권한·민감정보 마스킹 상세 설계 | P1 | [PRD 5.2](/docs/00.프로젝트/01-prd-초안.md) | 대기 (2차) | 빌더 |
 | BKL-AND-003 | WorkManager 업로드 제약(Wi-Fi·배터리 20%·승인 후) 구현 설계 | P1 | [PRD 5.3](/docs/00.프로젝트/01-prd-초안.md) | 대기 (2차) | 빌더 |
@@ -49,3 +53,5 @@ updated: 2026-12-19
 | 2026-12-19 | [0001-04] | T-0001 | 아지 (Pickle) | A안 6대 분류 구조 개편: 문서 이동·경로·링크 현행화 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
 | 2026-12-19 | [0001-05] | T-0001 | 아지 (Pickle) | `BKL-INFRA-002`(DB RBAC)·`BKL-INFRA-003`(Whisper 설치·`/health` OK) 완료 처리, Whisper 호스트 포트 `28070` 반영 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 최종 현행화 |
 | 2026-12-19 | [0002-01] | T-0002 | 아지 (Pickle) | `BKL-INFRA-001` Cloudflare `jk-tunnel` llok 라우트 3개 등록·CNAME Proxied 검증 완료 처리 | Pickle | Claude | [0차 회고](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) | 0차 회고 (`dev` 머지 → `stg` 승급) |
+| 2026-12-20 | S02 (PKL) | P9 | 아지 (Pickle) | `BKL-INFRA-007` 등록: CI `harness.yml`을 Python 검사기·단위 테스트 실행으로 전환(보스) | Pickle | Claude | [하네스 Python 전환 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | [0005-09] |
+| 2026-12-20 | S02 (PKL) | P10 | 아지 (Pickle) | 이슈 #5 항목 ①~④ 처리 완료 반영, 남은 ⑤`moabogo` 회귀(`BKL-INFRA-008`)·⑥ UUID v7(`BKL-DATA-004`)·Whisper 샘플(`BKL-INFRA-009`) 등록, 분할 가이드·SSOT 링크 갱신 | Pickle | Claude | [00.인프라_기준값](/docs/02.설계/01.인프라/00.인프라_기준값.md) | [0005-10] |
