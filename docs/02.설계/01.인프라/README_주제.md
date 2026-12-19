@@ -13,8 +13,9 @@ updated: 2026-12-19
 
 - **앱 컨테이너**: `ghcr.io/jkoogit/llok:{dev,stg,latest}` — `llok_dev` / `llok_stg` / `llok_prd`, 공용 네트워크 `jk-dev-net`, 컨테이너 `:3000`(`PORT=3000`), 호스트 `127.0.0.1:38070`/`48070`/`58070`
 - **Cloudflare `jk-tunnel`**: `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` (라우트 등록은 `BKL-INFRA-001`)
-- **PostgreSQL**: dev `35432` / stg `45432` / prd `55432`, DB `llok_dev`/`llok_stg`/`llok_prd`, 역할 `app_user_<env>`/`ops_migrator_<env>`, 마이그레이션 `goose`(`db_ops.goose_db_version`)
-- **Whisper STT**: 컨테이너 `llok_whisper`(Speaches/faster-whisper), `jk-dev-net` 내부 `http://llok_whisper:8000` (호스트 루프백 `127.0.0.1:18110`, Cloudflare 미노출)
+- **PostgreSQL**: 환경별 컨테이너 `pdfowers-postgres-{dev,stg,prd}`(관리자 `devdbusr`/`stgdbusr`/`prddbusr`), dev `35432` / stg `45432` / prd `55432`, DB `llok_dev`/`llok_stg`/`llok_prd`, 역할 `app_user_<env>`/`ops_migrator_<env>`, 마이그레이션 `goose`(`db_ops.goose_db_version`). `llok_*` RBAC·`db_ops` 스키마 2026-12-19 적용 완료.
+- **서버 폴더 표준**: `/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml` (`/opt/infra/moabogo/{dev,stg,prd}`와 같은 구조)
+- **Whisper STT**: 컨테이너 `llok_whisper`(Speaches/faster-whisper), `jk-dev-net` 내부 `http://llok_whisper:8000` (호스트 루프백 `127.0.0.1:28070`, 모델 `Systran/faster-whisper-medium`, Cloudflare 미노출, 2026-12-19 기동·`/health` OK)
 
 ## 관련 문서 (다른 분류에 있는 인프라 문서)
 
@@ -38,3 +39,4 @@ updated: 2026-12-19
 | 2026-12-19 | [0001-01] | T-0001 | 아지 (Pickle) | 인프라 주제 허브 신설 및 하위 문서 4종 연결 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 첫 PR (Issue #1) |
 | 2026-12-19 | [0001-03] | T-0001 | 아지 (Pickle) | 우분투 가이드 설명을 Docker Compose·환경별 PG 포트·역할 기준으로 갱신 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
 | 2026-12-19 | [0001-04] | T-0001 | 아지 (Pickle) | A안 구조 개편: `02.설계/01.인프라` 설계 허브로 재구성, 확정 구성 요약과 관련 문서 링크 갱신 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
+| 2026-12-19 | [0001-05] | T-0001 | 아지 (Pickle) | `jkub` 실제 적용값 반영: Whisper `127.0.0.1:28070`·`Systran/faster-whisper-medium`(`/health` OK), PostgreSQL 컨테이너 `pdfowers-postgres-*`·`llok_*` RBAC 적용 완료, 서버 폴더 `/opt/infra/llok/*` | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 최종 현행화 |
