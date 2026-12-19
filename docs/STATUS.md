@@ -15,10 +15,11 @@ updated: 2026-12-20
 - **0차 계획 완료 (2026-12-19)** — 하네스·인프라·표준 기반 구축 종료: `docs/` 6대 분류·검사 게이트·CI, `jkub` DB RBAC(`llok_dev/stg/prd`, 보스 실행 확인 완료)·Whisper(`llok_whisper`), Cloudflare `jk-tunnel` llok 라우트 3개 등록·CNAME Proxied 검증 완료. 회고: [261219_0차회고_하네스_인프라_표준기반_구축.md](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md)
 - **하네스 운영 규칙 현행화 완료 (2026-12-20, S01-01 / P7)** — 이슈 #6: 세션·이슈·브랜치·PR·승급 명명 규칙과 하네스 응답 접두어·전이표를 [03.브랜치_및_배포관리정책.md](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) 등에 반영, 한글명 `실록셀록` 통일. 리뷰: [261220_리뷰-P7](/docs/03.개발/05.리뷰/261220_리뷰-P7_하네스_운영규칙_문서현행화.md) · 회고: [261220_회고](/docs/03.개발/06.회고/261220_회고-하네스_운영규칙_문서현행화.md)
 - **하네스 검사 Python 전환·단위 테스트 완료 (2026-12-20, S02-01 / P9)** — 이슈 #5: `scripts/check-harness.mjs`의 6개 규칙을 Python 3 표준 라이브러리 전용 [scripts/check_harness.py](/scripts/check_harness.py)로 구현하고 [scripts/test_check_harness.py](/scripts/test_check_harness.py) 단위 테스트 54개를 추가했다. 실행 명령을 `python3 scripts/check_harness.py`로 현행화(기존 `.mjs`는 CI 전환 전까지 유지, `BKL-INFRA-007`). 리뷰: [261220_리뷰-P9](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md)
-- **다음 단계**: `S02-02` 완료 후 `dev → stg` 승급·이슈 #5 종료, **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`)
+- **S02-02 완료 (2026-12-20, P10)** — 이슈 #5 항목 2·3·4: 핵심 표준 문서 5종 `status: confirmed` 승격, 인프라 기준값 단일 SSOT [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md) 신설, 우분투 설치 가이드를 5개 문서로 분할, `.env.example`·문서 사설망 IP 마스킹. 리뷰: [261220_리뷰-P10](/docs/03.개발/05.리뷰/261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md) · 회고: [261220_회고-S02](/docs/03.개발/06.회고/261220_회고-S02_하네스Python전환_인프라SSOT정리.md)
+- **다음 단계**: `S02` 완료·`dev → stg` 승급 — 이슈 #5는 항목 ①~④ 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ UUID v7 `BKL-DATA-004`·Whisper 샘플 `BKL-INFRA-009`), **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`)
 - 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) (0차, 종료)
-- 최근 작업: `task/S02-01-PKL` ([PR #9](https://github.com/jkoogit/llok/pull/9), `[0005-09]`) → `dev` 머지 (하네스 검사 Python 3 전환·단위 테스트 54개, 2026-12-20)
+- 최근 작업: `task/S02-02-PKL` ([PR #10](https://github.com/jkoogit/llok/pull/10), `[0005-10]`) → `dev` 머지 → `stg` 승급 (보안 마스킹·표준 문서 confirmed·인프라 SSOT 분리·우분투 가이드 5분할, 2026-12-20)
 - 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10; `jk-tunnel` 라우트 3개·CNAME Proxied 등록·검증 완료), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료·보스 실행 확인), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
 - 문서 구조(2026-12-19 확정, A안): `docs/` **6대 분류**(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`) + 하위 폴더, **최대 2단계 깊이**, 모든 폴더에 `README_주제.md`. 규칙은 [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md)
 
@@ -27,8 +28,9 @@ updated: 2026-12-20
 | 태스크 | 이슈 | 브랜치 | 상태 | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- |
 | T-0001 하네스·문서·가이드 첫 PR | [#1](https://github.com/jkoogit/llok/issues/1) | `task/T-0001_harness_docs_init` ([PR #2](https://github.com/jkoogit/llok/pull/2)) | `dev` 머지 (최종 현행화 CI 통과) | 문서·하네스·가이드 작성, `check-harness` 오류 0건(로컬·CI), PR 생성 | 아지(Pickle) |
-| T-0002 우분투 DB RBAC·Whisper 설치 | #1 후속 | 보스 실행 | 완료 (2026-12-19) | [우분투 설치 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) 체크리스트 실행 — DB RBAC·`db_ops` 적용, Whisper `llok_whisper` `/health` OK | 보스 |
+| T-0002 우분투 DB RBAC·Whisper 설치 | #1 후속 | 보스 실행 | 완료 (2026-12-19) | [서비스점검 체크리스트](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) 체크리스트 실행 — DB RBAC·`db_ops` 적용, Whisper `llok_whisper` `/health` OK | 보스 |
 | T-0002 0차 회고·Cloudflare 완료 반영·`dev → stg` 승급 | #1 후속 | `task/T-0002_phase0_retro_and_sync` | `dev` 머지 → `stg` 승급 (2026-12-19) | 0차 회고(`Keep / Problem / Try`) 작성, `BKL-INFRA-001` 완료, `dev` 머지·`dev → stg` 승급, `check-harness` 오류 0건 | 아지(Pickle) |
+| S02-02 보안·표준·인프라 SSOT | [#5](https://github.com/jkoogit/llok/issues/5) | `task/S02-02-PKL` ([PR #10](https://github.com/jkoogit/llok/pull/10)) | `dev` 머지 → `stg` 승급 (2026-12-20) | `.env.example` IP 마스킹, 표준 문서 5종 `confirmed`, 인프라 SSOT 분리, 우분투 가이드 5분할, 리뷰·회고 | 아지(Pickle) |
 
 ## 3. 완료된 태스크
 
@@ -44,11 +46,12 @@ updated: 2026-12-20
 | 0P-13 0차 회고·Cloudflare 완료 반영 | 0차 회고(`Keep / Problem / Try`) 작성, `BKL-INFRA-001` Cloudflare `jk-tunnel` 라우트 3개·CNAME Proxied 검증 완료 처리, `llok_dev/stg/prd` RBAC 보스 실행 확인 반영, 0차 계획 종료 | 완료 (2026-12-19), `dev` 머지 → `stg` 승급 | T-0002 |
 | P7 하네스 운영 규칙·문서 현행화 | S01-01 · 이슈 #6: 세션·이슈·브랜치·PR·승급 명명 규칙, 하네스 접두어·전이표, `실록셀록` 명칭 통일 | [PR #7](https://github.com/jkoogit/llok/pull/7) `dev` 머지 → `stg` 승급 (2026-12-20) | [0006-07] |
 | P9 하네스 검사 Python 3 전환·단위 테스트 | S02-01 · 이슈 #5: `scripts/check_harness.py`(표준 라이브러리 전용, `--extra-links` 선택)·`scripts/test_check_harness.py` 단위 테스트 54개, 실행 명령 현행화 | [PR #9](https://github.com/jkoogit/llok/pull/9) `dev` 머지 (2026-12-20) | [0005-09] |
+| P10 보안 마스킹·표준 승격·인프라 SSOT | S02-02 · 이슈 #5 항목 2·3·4: 사설망 IP 마스킹, 표준 문서 5종 `confirmed` 승격, [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md) SSOT 신설, 우분투 가이드 4→5분할, 백로그·리뷰·회고 | [PR #10](https://github.com/jkoogit/llok/pull/10) `dev` 머지 → `stg` 승급 (2026-12-20) | [0005-10] |
 
 ## 4. 다음 할 일 (우선순위 순)
 
 1. **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`): 1차 MVP 범위(PRD 8장)·화면·데이터 설계 초안을 보스 확인 받고 Go API·Android 골격·수직 슬라이스 구현으로 이어간다. 0차 회고 Try(기준값 선확인, Go `Dockerfile`+`docker-publish.yml` Watchtower 연동)를 반영한다.
-2. **남은 검증(선택, 2차 전)**: [우분투 설치 가이드 2.5](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) 앱/운영 역할 DML·DDL 검증 쿼리, Whisper 샘플 전사, `moabogo` 정상 동작 확인.
+2. **이슈 #5 남은 항목(보스 실행, 2차 전)**: `jkub` 기존 `moabogo` 서비스 회귀 확인(`BKL-INFRA-008`, [서비스점검 체크리스트 5.1](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md)), Whisper 1분 한국어 샘플 전사 속도 측정(`BKL-INFRA-009`), UUID v7 PoC(`BKL-DATA-004`), [DB RBAC 가이드 2.5](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) 검증 쿼리.
 3. **결정 대기**: 로그인 방식(3차), 디자인 토큰 상세(1차), Cloudflare 2FA TOTP 금고 등록 여부(선택, 다음 Cloudflare 로그인 전).
 
 ## 5. 백로그 요약
@@ -59,12 +62,15 @@ updated: 2026-12-20
 | --- | --- | --- | --- |
 | BKL-INFRA-001 | Cloudflare llok 라우트 등록 (`jk-tunnel`: `devllok`/`stgllok`/`llok.moabona.com` → 38070/48070/58070) | P2 | 완료 (2026-12-19, 라우트 3개·CNAME Proxied 검증) |
 | BKL-INFRA-002 | DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 (`jkub`, 포트 35432/45432/55432) | P0 | 완료 (2026-12-19, `llok_*` RBAC·`db_ops` 적용) |
-| BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | 설치·기동 완료 (`llok_whisper`, `127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 2차 |
+| BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | 설치·기동 완료 (`llok_whisper`, `127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 `BKL-INFRA-009` |
 | BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록·CI 통과 | P0 | 완료 (2026-12-19) |
 | BKL-INFRA-007 | CI `harness.yml`을 `python3 scripts/check_harness.py` + `unittest` 실행으로 전환 (보스 GitHub 웹 수정) | P0 | 대기 (보스) |
+| BKL-INFRA-008 | `jkub` 기존 `moabogo` 서비스 포트·네트워크 회귀 확인 (이슈 #5 항목 5) | P1 | 대기 (보스) |
+| BKL-INFRA-009 | Whisper `medium` 1분 한국어 샘플 전사 속도 측정 (이슈 #5 항목 6) | P1 | 대기 (보스) |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | 대기 |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | 대기 |
 | BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | 대기 |
+| BKL-DATA-004 | UUID v7 PoC — Go(`google/uuid`)·Kotlin 생성·정렬, Android Room 호환 (이슈 #5 항목 6) | P1 | 대기 (1차 전) |
 | BKL-AND-001 | Android 프로젝트 골격·Gradle 버전 카탈로그·Compose 설정 | P1 | 대기 |
 | BKL-GO-001 | Go API 골격·CI(빌드/테스트 job) 추가 | P1 | 대기 |
 | BKL-DES-001 | 디자인 토큰(Color/Type/Spacing)·화면 목록(`SCR-XXX`) 문서 | P2 | 대기 |
@@ -80,13 +86,15 @@ updated: 2026-12-20
 - **민감정보**: 통화녹음·문자·사진 EXIF는 저장·로그·AI 전송 전에 마스킹/제거. AI에는 리사이즈·EXIF 제거본만.
 - **DB 권한**: 서비스 런타임은 `app_user_<env>`(DML 전용)만. `ops_migrator_<env>` 자격증명(`DB_OPS_URL`)은 마이그레이션·운영 작업에만 쓴다. 로컬에서 `prd` DB에 직접 접속하지 않는다.
 - **마이그레이션**: 서버 스키마 변경은 `goose`(`pressly/goose`)로만 하고 `ops_migrator_<env>`(`DB_OPS_URL`)로 실행한다. 이력은 `db_ops.goose_db_version`에 남긴다. ([데이터 표준 5.9](/docs/02.설계/07.데이터/00.데이터표준정의서.md))
-- **포트·도메인**: `devllok.moabona.com`→`38070`(dev) · `stgllok.moabona.com`→`48070`(stg) · `llok.moabona.com`→`58070`(prd), 컨테이너 `:3000`(`PORT=3000`)·`jk-dev-net`. DB는 환경별 컨테이너 `pdfowers-postgres-{dev,stg,prd}`(`35432`/`45432`/`55432`). 서버 폴더는 `/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`. Whisper(`llok_whisper:8000`, 호스트 루프백 `127.0.0.1:28070`, `Systran/faster-whisper-medium`)는 내부 전용으로 Cloudflare에 노출하지 않는다. Cloudflare `jk-tunnel`에 `devllok`/`stgllok`/`llok.moabona.com` 라우트 3개와 Proxied CNAME을 2026-12-19 등록·검증했다. ([환경 정책 2.1](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md))
+- **포트·도메인**: `devllok.moabona.com`→`38070`(dev) · `stgllok.moabona.com`→`48070`(stg) · `llok.moabona.com`→`58070`(prd), 컨테이너 `:3000`(`PORT=3000`)·`jk-dev-net`. DB는 환경별 컨테이너 `pdfowers-postgres-{dev,stg,prd}`(`35432`/`45432`/`55432`). 서버 폴더는 `/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`. Whisper(`llok_whisper:8000`, 호스트 루프백 `127.0.0.1:28070`, `Systran/faster-whisper-medium`)는 내부 전용으로 Cloudflare에 노출하지 않는다. Cloudflare `jk-tunnel`에 `devllok`/`stgllok`/`llok.moabona.com` 라우트 3개와 Proxied CNAME을 2026-12-19 등록·검증했다. 기준값 원본은 [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md), 환경별 매핑은 [환경 정책 2.1](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md).
 
 ## 7. 최근 회고·리뷰
 
 - [261219_0차회고_하네스_인프라_표준기반_구축.md](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) — 0차 계획 종료 회고 (2026-12-19, 성공): `Keep / Problem / Try`·지표. 목록은 [docs/03.개발/06.회고/README_주제.md](/docs/03.개발/06.회고/README_주제.md)
 - [261220_회고-하네스_운영규칙_문서현행화.md](/docs/03.개발/06.회고/261220_회고-하네스_운영규칙_문서현행화.md) — S01 하네스 운영 규칙·문서 현행화 회고 (2026-12-20, 성공) · 리뷰: [261220_리뷰-P7](/docs/03.개발/05.리뷰/261220_리뷰-P7_하네스_운영규칙_문서현행화.md)
 - [261220_리뷰-P9_check_harness_python_전환.md](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) — S02-01 하네스 검사 Python 3 전환·단위 테스트 리뷰 (2026-12-20, 통과)
+- [261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md](/docs/03.개발/05.리뷰/261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md) — S02-02 보안 마스킹·표준 문서 confirmed·인프라 SSOT 분리 리뷰 (2026-12-20, 통과)
+- [261220_회고-S02_하네스Python전환_인프라SSOT정리.md](/docs/03.개발/06.회고/261220_회고-S02_하네스Python전환_인프라SSOT정리.md) — S02 회고 (`Keep / Problem / Try`, 2026-12-20, 성공)
 
 ## 8. 문서 지도
 
@@ -95,9 +103,9 @@ updated: 2026-12-20
 | 공통 | [AGENTS.md](/AGENTS.md) (AI 작업 헌법 1페이지) |
 | 00.프로젝트 | [허브](/docs/00.프로젝트/README_주제.md) · [PRD 초안](/docs/00.프로젝트/01-prd-초안.md) |
 | 01.정책 | [허브](/docs/01.정책/README_주제.md) · [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md) · [환경별 설정·시크릿 정책](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md) · [브랜치·배포 관리정책](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) · [템플릿](/docs/01.정책/02.템플릿/README_주제.md) |
-| 02.설계 | [허브](/docs/02.설계/README_주제.md) · [인프라](/docs/02.설계/01.인프라/README_주제.md) · [아키텍처](/docs/02.설계/02.아키텍처/README_주제.md) · [기획](/docs/02.설계/03.기획/README_주제.md) · [디자인](/docs/02.설계/04.디자인/README_주제.md) · [화면](/docs/02.설계/05.화면/README_주제.md) · [프로그램](/docs/02.설계/06.프로그램/README_주제.md) · [데이터 표준정의서](/docs/02.설계/07.데이터/00.데이터표준정의서.md) |
+| 02.설계 | [허브](/docs/02.설계/README_주제.md) · [인프라](/docs/02.설계/01.인프라/README_주제.md) · [인프라 기준값 SSOT](/docs/02.설계/01.인프라/00.인프라_기준값.md) · [아키텍처](/docs/02.설계/02.아키텍처/README_주제.md) · [기획](/docs/02.설계/03.기획/README_주제.md) · [디자인](/docs/02.설계/04.디자인/README_주제.md) · [화면](/docs/02.설계/05.화면/README_주제.md) · [프로그램](/docs/02.설계/06.프로그램/README_주제.md) · [데이터 표준정의서](/docs/02.설계/07.데이터/00.데이터표준정의서.md) |
 | 03.개발 | [허브](/docs/03.개발/README_주제.md) · [역할기반 하네스·루프 전략](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) · [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [구현](/docs/03.개발/03.구현/README_주제.md) · [테스트 전략·품질 게이트](/docs/03.개발/04.테스트/01-테스트전략_및_품질게이트.md) · [리뷰](/docs/03.개발/05.리뷰/README_주제.md) · [회고](/docs/03.개발/06.회고/README_주제.md) · [백로그](/docs/03.개발/07.백로그/README_주제.md) |
-| 04.운영 | [허브](/docs/04.운영/README_주제.md) · [점검](/docs/04.운영/01.점검/README_주제.md) · [우분투 DB·Whisper 설치 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) |
+| 04.운영 | [허브](/docs/04.운영/README_주제.md) · [점검](/docs/04.운영/01.점검/README_주제.md) · [우분투 설치 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) ([02 DB RBAC](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) · [03 Compose](/docs/04.운영/02.매뉴얼/03.llok_우분투_Docker_Compose_구성.md) · [04 Whisper](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) · [05 점검](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md)) |
 | 05.학습 | [허브](/docs/05.학습/README_주제.md) · [참고](/docs/05.학습/01.참고/README_주제.md) · [개념](/docs/05.학습/02.개념/README_주제.md) · [실험](/docs/05.학습/03.실험/README_주제.md) |
 
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
@@ -110,3 +118,4 @@ updated: 2026-12-20
 | 2026-12-19 | [0002-01] | T-0002 | 아지 (Pickle) | 0차 완료 반영: 회고·Cloudflare 라우트 3개(`BKL-INFRA-001` 완료)·`dev/stg` RBAC 보스 확인, 0차 종료 및 1차 다음 단계 정리, `dev` 머지 후 `dev → stg` 승급 | Pickle | Claude | [0차 회고](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) | 0차 회고 (`dev → stg`) |
 | 2026-12-20 | S01 (PKL) | P7 | 아지 (Pickle) | S01-01: 하네스 운영 규칙·브랜치/배포 정책 현행화, 접두어·전이표, `실록셀록` 명칭 통일 | Pickle | Claude | [브랜치·배포 관리정책](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) | [0006-07] |
 | 2026-12-20 | S02 (PKL) | P9 | 아지 (Pickle) | S02-01: 하네스 검사 Python 3 전환·단위 테스트 54개 반영, 실행 명령·백로그(`BKL-INFRA-007`)·리뷰 연결 | Pickle | Claude | [하네스 Python 전환 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | [0005-09] |
+| 2026-12-20 | S02 (PKL) | P10 | 아지 (Pickle) | S02-02: 이슈 #5 항목 2·3·4 처리(표준 5종 confirmed·인프라 SSOT 신설·우분투 가이드 5분할·사설 IP 마스킹), 백로그(`BKL-INFRA-008/009`·`BKL-DATA-004`)·리뷰·회고 반영, `dev → stg` 승급 | Pickle | Claude | [P10 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md) | [0005-10] |
