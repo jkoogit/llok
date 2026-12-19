@@ -49,6 +49,10 @@ captures/
 .idea/
 *.hprof
 
+# --- Python ---
+__pycache__/
+*.pyc
+
 # --- Go ---
 bin/
 *.exe

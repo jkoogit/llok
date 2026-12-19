@@ -14,10 +14,11 @@ updated: 2026-12-20
 
 - **0차 계획 완료 (2026-12-19)** — 하네스·인프라·표준 기반 구축 종료: `docs/` 6대 분류·검사 게이트·CI, `jkub` DB RBAC(`llok_dev/stg/prd`, 보스 실행 확인 완료)·Whisper(`llok_whisper`), Cloudflare `jk-tunnel` llok 라우트 3개 등록·CNAME Proxied 검증 완료. 회고: [261219_0차회고_하네스_인프라_표준기반_구축.md](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md)
 - **하네스 운영 규칙 현행화 완료 (2026-12-20, S01-01 / P7)** — 이슈 #6: 세션·이슈·브랜치·PR·승급 명명 규칙과 하네스 응답 접두어·전이표를 [03.브랜치_및_배포관리정책.md](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) 등에 반영, 한글명 `실록셀록` 통일. 리뷰: [261220_리뷰-P7](/docs/03.개발/05.리뷰/261220_리뷰-P7_하네스_운영규칙_문서현행화.md) · 회고: [261220_회고](/docs/03.개발/06.회고/261220_회고-하네스_운영규칙_문서현행화.md)
-- **다음 단계**: **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`)
+- **하네스 검사 Python 전환·단위 테스트 완료 (2026-12-20, S02-01 / P9)** — 이슈 #5: `scripts/check-harness.mjs`의 6개 규칙을 Python 3 표준 라이브러리 전용 [scripts/check_harness.py](/scripts/check_harness.py)로 구현하고 [scripts/test_check_harness.py](/scripts/test_check_harness.py) 단위 테스트 54개를 추가했다. 실행 명령을 `python3 scripts/check_harness.py`로 현행화(기존 `.mjs`는 CI 전환 전까지 유지, `BKL-INFRA-007`). 리뷰: [261220_리뷰-P9](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md)
+- **다음 단계**: `S02-02` 완료 후 `dev → stg` 승급·이슈 #5 종료, **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`)
 - 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) (0차, 종료)
-- 최근 작업: `task/S01-01-PKL` ([PR #7](https://github.com/jkoogit/llok/pull/7), `[0006-07]`) → `dev` 머지 → `[0006-승급]` `dev → stg` 승급 (하네스·브랜치·배포 규칙·실록셀록 명칭 현행화, 2026-12-20)
+- 최근 작업: `task/S02-01-PKL` ([PR #9](https://github.com/jkoogit/llok/pull/9), `[0005-09]`) → `dev` 머지 (하네스 검사 Python 3 전환·단위 테스트 54개, 2026-12-20)
 - 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10; `jk-tunnel` 라우트 3개·CNAME Proxied 등록·검증 완료), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료·보스 실행 확인), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
 - 문서 구조(2026-12-19 확정, A안): `docs/` **6대 분류**(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`) + 하위 폴더, **최대 2단계 깊이**, 모든 폴더에 `README_주제.md`. 규칙은 [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md)
 
@@ -42,6 +43,7 @@ updated: 2026-12-20
 | 0P-12 `jkub` 실서버 적용 | `llok_{dev,stg,prd}` RBAC(`app_user_<env>`/`ops_migrator_<env>`, `db_ops` 스키마) 적용, Whisper `llok_whisper` 기동(`127.0.0.1:28070→8000`, `Systran/faster-whisper-medium`, `/health` OK), 서버 경로 `/opt/infra/llok/{dev,stg,prd,whisper}` 확정, 루트 `README.md` 정리·문서 현행화 | 완료 (2026-12-19) | T-0002 · PR #2 (Issue #1) |
 | 0P-13 0차 회고·Cloudflare 완료 반영 | 0차 회고(`Keep / Problem / Try`) 작성, `BKL-INFRA-001` Cloudflare `jk-tunnel` 라우트 3개·CNAME Proxied 검증 완료 처리, `llok_dev/stg/prd` RBAC 보스 실행 확인 반영, 0차 계획 종료 | 완료 (2026-12-19), `dev` 머지 → `stg` 승급 | T-0002 |
 | P7 하네스 운영 규칙·문서 현행화 | S01-01 · 이슈 #6: 세션·이슈·브랜치·PR·승급 명명 규칙, 하네스 접두어·전이표, `실록셀록` 명칭 통일 | [PR #7](https://github.com/jkoogit/llok/pull/7) `dev` 머지 → `stg` 승급 (2026-12-20) | [0006-07] |
+| P9 하네스 검사 Python 3 전환·단위 테스트 | S02-01 · 이슈 #5: `scripts/check_harness.py`(표준 라이브러리 전용, `--extra-links` 선택)·`scripts/test_check_harness.py` 단위 테스트 54개, 실행 명령 현행화 | [PR #9](https://github.com/jkoogit/llok/pull/9) `dev` 머지 (2026-12-20) | [0005-09] |
 
 ## 4. 다음 할 일 (우선순위 순)
 
@@ -59,6 +61,7 @@ updated: 2026-12-20
 | BKL-INFRA-002 | DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 (`jkub`, 포트 35432/45432/55432) | P0 | 완료 (2026-12-19, `llok_*` RBAC·`db_ops` 적용) |
 | BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | 설치·기동 완료 (`llok_whisper`, `127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 2차 |
 | BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록·CI 통과 | P0 | 완료 (2026-12-19) |
+| BKL-INFRA-007 | CI `harness.yml`을 `python3 scripts/check_harness.py` + `unittest` 실행으로 전환 (보스 GitHub 웹 수정) | P0 | 대기 (보스) |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | 대기 |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | 대기 |
 | BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | 대기 |
@@ -73,7 +76,7 @@ updated: 2026-12-20
 - **비밀값 금지**: `.env`, `*.jks`, `*.keystore`, `google-services.json`, API 키·DB 비밀번호를 저장소·문서·이슈·PR에 남기지 않는다. ([환경·시크릿 정책](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md))
 - **브랜치 게이트**: `task/S{세션}-{NN}-{DEVICE} → dev`만 자유롭게(머지 후 작업 브랜치 삭제). `dev → stg`는 `#태스크승급`(열린 `[NNNN-승급]` PR 1개 재사용·merge commit·CI 초록 후). **`stg → main`은 보스 승인 후**.
 - **하네스 접두어**: `#세션시작` 이후 실록셀록 응답은 `[태스크처리::S01-01]-01` 같은 단계 접두어로 시작하고, 세션시작 → 태스크시작 → 태스크처리 → 태스크정리 → 태스크승급 → 세션정리 → 세션프롬프트 순서를 지킨다.
-- **문서 검사**: 문서 변경 PR은 `node scripts/check-harness.mjs` 오류 0건이어야 한다. CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml)로 PR마다 자동 실행한다(2026-12-19 PR #2 CI `harness` 통과, `BKL-INFRA-006` 완료).
+- **문서 검사**: 문서 변경 PR은 `python3 scripts/check_harness.py` 오류 0건이어야 한다(검사기 단위 테스트 `python3 -m unittest discover -s scripts -p "test_*.py" -v`). CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml)로 PR마다 자동 실행한다(전환 전에는 `node scripts/check-harness.mjs`, 2026-12-19 PR #2 CI `harness` 통과, `BKL-INFRA-006` 완료).
 - **민감정보**: 통화녹음·문자·사진 EXIF는 저장·로그·AI 전송 전에 마스킹/제거. AI에는 리사이즈·EXIF 제거본만.
 - **DB 권한**: 서비스 런타임은 `app_user_<env>`(DML 전용)만. `ops_migrator_<env>` 자격증명(`DB_OPS_URL`)은 마이그레이션·운영 작업에만 쓴다. 로컬에서 `prd` DB에 직접 접속하지 않는다.
 - **마이그레이션**: 서버 스키마 변경은 `goose`(`pressly/goose`)로만 하고 `ops_migrator_<env>`(`DB_OPS_URL`)로 실행한다. 이력은 `db_ops.goose_db_version`에 남긴다. ([데이터 표준 5.9](/docs/02.설계/07.데이터/00.데이터표준정의서.md))
@@ -83,6 +86,7 @@ updated: 2026-12-20
 
 - [261219_0차회고_하네스_인프라_표준기반_구축.md](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) — 0차 계획 종료 회고 (2026-12-19, 성공): `Keep / Problem / Try`·지표. 목록은 [docs/03.개발/06.회고/README_주제.md](/docs/03.개발/06.회고/README_주제.md)
 - [261220_회고-하네스_운영규칙_문서현행화.md](/docs/03.개발/06.회고/261220_회고-하네스_운영규칙_문서현행화.md) — S01 하네스 운영 규칙·문서 현행화 회고 (2026-12-20, 성공) · 리뷰: [261220_리뷰-P7](/docs/03.개발/05.리뷰/261220_리뷰-P7_하네스_운영규칙_문서현행화.md)
+- [261220_리뷰-P9_check_harness_python_전환.md](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) — S02-01 하네스 검사 Python 3 전환·단위 테스트 리뷰 (2026-12-20, 통과)
 
 ## 8. 문서 지도
 
@@ -105,3 +109,4 @@ updated: 2026-12-20
 | 2026-12-19 | [0001-05] | T-0001 | 아지 (Pickle) | `jkub` 실제 적용값 반영: Whisper `127.0.0.1:28070`·`Systran/faster-whisper-medium`(`llok_whisper`, `/health` OK), 서버 폴더 `/opt/infra/llok/{dev,stg,prd,whisper}`, PostgreSQL `pdfowers-postgres-{dev,stg,prd}`(`devdbusr`/`stgdbusr`/`prddbusr`)·`llok_*` RBAC·`db_ops` 적용 완료, `README.md` 정리, PR #2 최종 현행화 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 (`dev` 머지) |
 | 2026-12-19 | [0002-01] | T-0002 | 아지 (Pickle) | 0차 완료 반영: 회고·Cloudflare 라우트 3개(`BKL-INFRA-001` 완료)·`dev/stg` RBAC 보스 확인, 0차 종료 및 1차 다음 단계 정리, `dev` 머지 후 `dev → stg` 승급 | Pickle | Claude | [0차 회고](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) | 0차 회고 (`dev → stg`) |
 | 2026-12-20 | S01 (PKL) | P7 | 아지 (Pickle) | S01-01: 하네스 운영 규칙·브랜치/배포 정책 현행화, 접두어·전이표, `실록셀록` 명칭 통일 | Pickle | Claude | [브랜치·배포 관리정책](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) | [0006-07] |
+| 2026-12-20 | S02 (PKL) | P9 | 아지 (Pickle) | S02-01: 하네스 검사 Python 3 전환·단위 테스트 54개 반영, 실행 명령·백로그(`BKL-INFRA-007`)·리뷰 연결 | Pickle | Claude | [하네스 Python 전환 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | [0005-09] |

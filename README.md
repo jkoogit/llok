@@ -19,7 +19,7 @@
 2. 문서를 고친 뒤에는 하네스 검사를 실행합니다.
 
 ```bash
-node scripts/check-harness.mjs
+python3 scripts/check_harness.py
 ```
 
 ## 브랜치·PR
