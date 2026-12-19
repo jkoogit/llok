@@ -15,13 +15,13 @@ updated: 2026-12-19
 - **0차 계획 — 하네스·인프라·표준 기반 구축** (진행 중)
 - 기준 이슈: [#1 [0000] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md)
-- 작업 브랜치: `task/T-0001_harness_docs_init` → `dev` 대상 PR (보스 검토 대기)
+- 작업 브랜치: `task/T-0001_harness_docs_init` → [PR #2](https://github.com/jkoogit/llok/pull/2) (`dev` 대상, 보스 검토 대기)
 
 ## 2. 활성 태스크
 
 | 태스크 | 이슈 | 브랜치 | 상태 | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- |
-| T-0001 하네스·문서·가이드 첫 PR | #1 | `task/T-0001_harness_docs_init` | 보스 검토 대기 | 문서·하네스·가이드 작성, `check-harness` 오류 0건, PR 생성 | 아지(Pickle) |
+| T-0001 하네스·문서·가이드 첫 PR | [#1](https://github.com/jkoogit/llok/issues/1) | `task/T-0001_harness_docs_init` ([PR #2](https://github.com/jkoogit/llok/pull/2)) | 보스 검토 대기 | 문서·하네스·가이드 작성, `check-harness` 오류 0건, PR 생성 | 아지(Pickle) |
 | T-0002 우분투 DB RBAC·Whisper 설치 | #1 후속 | 보스 실행 | 대기 | [우분투 설치 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) 체크리스트 실행·검증 결과 회신 | 보스 |
 
 ## 3. 완료된 태스크
@@ -29,7 +29,7 @@ updated: 2026-12-19
 | 태스크 | 내용 | 결과 | 참고 |
 | --- | --- | --- | --- |
 | 0P-01 첫 이슈 등록 | Issue #1 등록, `dev`/`stg`/`main` 브랜치 확인 | 완료 | [#1](https://github.com/jkoogit/llok/issues/1) |
-| 0P-02~07 하네스·문서·가이드 | `AGENTS.md`, `.ai/skills/`, `docs/` 허브, 검사 스크립트, 환경 정책, 우분투 가이드 | PR 검토 대기 | T-0001 |
+| 0P-02~07 하네스·문서·가이드 | `AGENTS.md`, `.ai/skills/`, `docs/` 허브, 검사 스크립트, 환경 정책, 우분투 가이드 | [PR #2](https://github.com/jkoogit/llok/pull/2) 검토 대기 | T-0001 |
 
 ## 4. 다음 할 일 (우선순위 순)
 
@@ -85,4 +85,4 @@ updated: 2026-12-19
 
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-19 | [0001-01] | T-0001 | 아지 (Pickle) | 0차 하네스·문서 허브 초기 구성 및 STATUS SSOT 신설 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 첫 PR (Issue #1) |
+| 2026-12-19 | [0001-01] | T-0001 | 아지 (Pickle) | 0차 하네스·문서 허브 초기 구성 및 STATUS SSOT 신설 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 첫 PR (Issue #1, PR #2) |
