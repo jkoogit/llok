@@ -1,27 +1,35 @@
 ---
 status: draft
 title: 인프라 설계 주제 허브
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # 01.인프라 — 주제 허브
 
 실록셀록(llok)을 돌리는 서버·컨테이너·네트워크·DB 인프라의 **설계 문서**를 두는 폴더입니다.
-실행 장비: 우분투 노트북 서버 `jkub`(192.168.219.125, Docker, 환경별 PostgreSQL 16 인스턴스 `35432`/`45432`/`55432`), 로컬 LLM `로모`(`https://api.moabona.com/v1`).
+실행 장비: 우분투 노트북 서버 `jkub`(`<SERVER_IP>`, Docker), 로컬 LLM `로모`(`https://api.moabona.com/v1`). 공개 저장소에는 실제 LAN IP를 쓰지 않습니다.
 
-## 확정된 인프라 구성 (요약)
+## 인프라 기준값 (단일 SSOT)
 
-- **앱 컨테이너**: `ghcr.io/jkoogit/llok:{dev,stg,latest}` — `llok_dev` / `llok_stg` / `llok_prd`, 공용 네트워크 `jk-dev-net`, 컨테이너 `:3000`(`PORT=3000`), 호스트 `127.0.0.1:38070`/`48070`/`58070`
-- **Cloudflare `jk-tunnel`**: `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` (라우트 등록은 `BKL-INFRA-001`)
-- **PostgreSQL**: 환경별 컨테이너 `pdfowers-postgres-{dev,stg,prd}`(관리자 `devdbusr`/`stgdbusr`/`prddbusr`), dev `35432` / stg `45432` / prd `55432`, DB `llok_dev`/`llok_stg`/`llok_prd`, 역할 `app_user_<env>`/`ops_migrator_<env>`, 마이그레이션 `goose`(`db_ops.goose_db_version`). `llok_*` RBAC·`db_ops` 스키마 2026-12-19 적용 완료.
-- **서버 폴더 표준**: `/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml` (`/opt/infra/moabogo/{dev,stg,prd}`와 같은 구조)
-- **Whisper STT**: 컨테이너 `llok_whisper`(Speaches/faster-whisper), `jk-dev-net` 내부 `http://llok_whisper:8000` (호스트 루프백 `127.0.0.1:28070`, 모델 `Systran/faster-whisper-medium`, Cloudflare 미노출, 2026-12-19 기동·`/health` OK)
+포트·도메인·컨테이너·네트워크·서버 폴더의 확정 값은 **[00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md)** 한 곳에서 관리합니다. 이 허브와 다른 문서에는 같은 값을 복사하지 않고 SSOT 문서를 참조합니다.
+
+- 앱(dev/stg/prd), PostgreSQL 환경별 인스턴스, Whisper STT(`llok_whisper`), Cloudflare `jk-tunnel` 라우트 3개의 확정 값과 변경 절차 → [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md)
+
+## 문서 목록
+
+| 문서 | 내용 | 상태 |
+| --- | --- | --- |
+| [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md) | 포트·도메인·컨테이너·네트워크·서버 폴더 기준값 단일 SSOT | draft |
 
 ## 관련 문서 (다른 분류에 있는 인프라 문서)
 
 | 문서 | 위치 | 내용 |
 | --- | --- | --- |
-| [01.llok_우분투_DB_Whisper_설치가이드.md](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | [04.운영/02.매뉴얼](/docs/04.운영/02.매뉴얼/README_주제.md) | `jkub` RBAC·Docker Compose·Whisper 설치 매뉴얼 |
+| [01.llok_우분투_DB_Whisper_설치가이드.md](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | [04.운영/02.매뉴얼](/docs/04.운영/02.매뉴얼/README_주제.md) | `jkub` 우분투 설치 가이드 개요·전체 그림·시작 전 체크리스트 |
+| [02.llok_우분투_DB_RBAC_설치가이드.md](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) | [04.운영/02.매뉴얼](/docs/04.운영/02.매뉴얼/README_주제.md) | PostgreSQL 16 환경별 RBAC·`goose` 마이그레이션 |
+| [03.llok_우분투_Docker_Compose_구성.md](/docs/04.운영/02.매뉴얼/03.llok_우분투_Docker_Compose_구성.md) | [04.운영/02.매뉴얼](/docs/04.운영/02.매뉴얼/README_주제.md) | Go 서비스 Docker Compose 실행 기반·기동 확인 |
+| [04.llok_우분투_Whisper_STT_설치가이드.md](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | [04.운영/02.매뉴얼](/docs/04.운영/02.매뉴얼/README_주제.md) | Whisper STT(`llok_whisper`) 설치·운영 |
+| [05.llok_우분투_서비스점검_체크리스트.md](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) | [04.운영/02.매뉴얼](/docs/04.운영/02.매뉴얼/README_주제.md) | `jkub` 실행 체크리스트·`moabogo` 회귀·보안 점검 메모 |
 | [02.환경별_설정_및_시크릿관리정책.md](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md) | [01.정책/01.결정](/docs/01.정책/01.결정/README_주제.md) | 환경변수·시크릿·도메인·포트 매핑 |
 | [01.역할기반_하네스_및_루프전략.md](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) | [03.개발/01.AI](/docs/03.개발/01.AI/README_주제.md) | AI 작업 하네스(로모 활용 포함) |
 
@@ -40,3 +48,4 @@ updated: 2026-12-19
 | 2026-12-19 | [0001-03] | T-0001 | 아지 (Pickle) | 우분투 가이드 설명을 Docker Compose·환경별 PG 포트·역할 기준으로 갱신 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
 | 2026-12-19 | [0001-04] | T-0001 | 아지 (Pickle) | A안 구조 개편: `02.설계/01.인프라` 설계 허브로 재구성, 확정 구성 요약과 관련 문서 링크 갱신 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
 | 2026-12-19 | [0001-05] | T-0001 | 아지 (Pickle) | `jkub` 실제 적용값 반영: Whisper `127.0.0.1:28070`·`Systran/faster-whisper-medium`(`/health` OK), PostgreSQL 컨테이너 `pdfowers-postgres-*`·`llok_*` RBAC 적용 완료, 서버 폴더 `/opt/infra/llok/*` | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 최종 현행화 |
+| 2026-12-20 | S02 (PKL) | P10 | 아지 (Pickle) | 인프라 기준값 SSOT 신설 연결, 사설망 IP 마스킹, 분할 우분투 가이드 5종 링크 갱신 | Pickle | Claude | [00.인프라_기준값](/docs/02.설계/01.인프라/00.인프라_기준값.md) | [0005-10] |
