@@ -20,7 +20,7 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 출처 | 상태 | 담당 |
 | --- | --- | :---: | --- | :---: | --- |
-| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — 도메인·포트 확정(2026-12-19): `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` (`jk-dev-net`, 컨테이너 `:3000`; Whisper `llok_whisper:8000` 내부 전용·호스트 루프백 `28070` 미노출) | P2 | [우분투 가이드 3.1](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 도메인·포트 확정 · 라우트 등록 대기 (3차 이전) | 보스 |
+| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — `jk-tunnel`에 `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` 라우트 3개 등록, CNAME 3개 Proxied(`853230a5-4fc1-430e-bffc-ba91c9f7ed36.cfargotunnel.com`) 검증 완료(2026-12-19). (`jk-dev-net`, 컨테이너 `:3000`; Whisper `llok_whisper:8000` 내부 전용·호스트 루프백 `28070` 미노출) | P2 | [우분투 가이드 3.1](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | **완료** (2026-12-19) | 아지 (Pickle) |
 | BKL-INFRA-002 | `jkub` DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 실행 (dev `35432` / stg `45432` / prd `55432`) | P0 | [우분투 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 완료 (2026-12-19, `llok_*` RBAC·`db_ops` 적용) | 보스 |
 | BKL-INFRA-003 | Whisper STT 컨테이너 `llok_whisper` 설치·모델 선택·속도 측정 (`jk-dev-net`, `http://llok_whisper:8000`) | P1 | [우분투 가이드 4장](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 설치·기동 완료 (`127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 2차 | 보스 |
 | BKL-INFRA-004 | DB 포트(35432/45432/55432) 노출 범위 점검(공유기 포워딩/LAN 차단 검토) | P1 | [우분투 가이드 6장](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스/PM |
@@ -48,3 +48,4 @@ updated: 2026-12-19
 | 2026-12-19 | [0001-03] | T-0001 | 아지 (Pickle) | 최종 `jkub` 구성 반영: `BKL-INFRA-001` 포트 38070/48070/58070, `BKL-INFRA-002`·`003`·`004`를 환경별 DB 포트(35432/45432/55432)·역할·`llok_whisper:8000`로 갱신 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
 | 2026-12-19 | [0001-04] | T-0001 | 아지 (Pickle) | A안 6대 분류 구조 개편: 문서 이동·경로·링크 현행화 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
 | 2026-12-19 | [0001-05] | T-0001 | 아지 (Pickle) | `BKL-INFRA-002`(DB RBAC)·`BKL-INFRA-003`(Whisper 설치·`/health` OK) 완료 처리, Whisper 호스트 포트 `28070` 반영 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 최종 현행화 |
+| 2026-12-19 | [0002-01] | T-0002 | 아지 (Pickle) | `BKL-INFRA-001` Cloudflare `jk-tunnel` llok 라우트 3개 등록·CNAME Proxied 검증 완료 처리 | Pickle | Claude | [0차 회고](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) | 0차 회고 (`dev` 머지 → `stg` 승급) |
