@@ -20,12 +20,12 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 출처 | 상태 | 담당 |
 | --- | --- | :---: | --- | :---: | --- |
-| BKL-INFRA-001 | Cloudflare llok 전용 터널·도메인 결정 (기존 `jk-tunnel`·`jkws-tunnel`과 분리, `.kr`/`.me` 등) | P2 | 0차 논의(8번) | 대기 (3차 이전) | 보스 |
+| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — 도메인·포트 확정(2026-12-19): `devllok.moabona.com`→`38090` · `stgllok.moabona.com`→`48090` · `llok.moabona.com`→`58090` (Whisper `18110` 내부 전용·미노출) | P2 | [우분투 가이드 3.1](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 도메인·포트 확정 · 라우트 등록 대기 (3차 이전) | 보스 |
 | BKL-INFRA-002 | `jkub` DB 역할 6개 생성·권한 부여·검증 실행 | P0 | [우분투 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스 |
 | BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | [우분투 가이드 4장](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스 |
 | BKL-INFRA-004 | DB 5432 포트 노출 범위 점검(공인/LAN 차단 검토) | P1 | [우분투 가이드 6장](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스/PM |
 | BKL-INFRA-005 | Whisper 이미지 태그 고정·업데이트/롤백 절차 문서화 | P2 | [우분투 가이드 4.5](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 인프라 |
-| BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록 (Pickle GitHub 연결 workflows 쓰기 권한 부족 → 원본은 [harness-workflow.yml](/scripts/harness-workflow.yml)) | P0 | 첫 PR | 대기 | 보스 |
+| BKL-INFRA-006 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml) 등록 — 보스가 PR #2 브랜치에 등록(커밋 `c2901d6`), PR #2 CI `harness` 통과(SUCCESS) | P0 | 첫 PR | 완료 | 보스 |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 대기 | PM |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | [PRD 9장](/docs/01.프로젝트/01-prd-초안.md) | 대기 | 보스/PM |
 | BKL-DATA-001 | llok 도메인 ERD·테이블 정의(수집 항목·타임라인·스냅샷·STT·동기화) | P1 | [데이터 표준](/docs/04.데이터/00.데이터표준정의서.md) | 대기 (1차) | 빌더 |
@@ -44,3 +44,4 @@ updated: 2026-12-19
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-19 | [0001-01] | T-0001 | 아지 (Pickle) | 백로그 주제 허브 신설, 0차에서 도출된 후속 작업 19건 등록 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 첫 PR (Issue #1) |
+| 2026-12-19 | [0001-02] | T-0001 | 아지 (Pickle) | `BKL-INFRA-006` 완료(CI 워크플로 등록·통과), `BKL-INFRA-001`을 도메인·포트 확정·라우트 등록 대기로 갱신 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |

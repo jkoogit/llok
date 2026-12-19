@@ -15,13 +15,14 @@ updated: 2026-12-19
 - **0차 계획 — 하네스·인프라·표준 기반 구축** (진행 중)
 - 기준 이슈: [#1 [0000] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md)
-- 작업 브랜치: `task/T-0001_harness_docs_init` → [PR #2](https://github.com/jkoogit/llok/pull/2) (`dev` 대상, 보스 검토 대기)
+- 작업 브랜치: `task/T-0001_harness_docs_init` → [PR #2](https://github.com/jkoogit/llok/pull/2) (`dev` 대상, 보스 검토 대기, CI `harness` 통과)
+- 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38090` · `stgllok.moabona.com`→`48090` · `llok.moabona.com`→`58090`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10, Whisper `127.0.0.1:18110`은 내부 전용)
 
 ## 2. 활성 태스크
 
 | 태스크 | 이슈 | 브랜치 | 상태 | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- |
-| T-0001 하네스·문서·가이드 첫 PR | [#1](https://github.com/jkoogit/llok/issues/1) | `task/T-0001_harness_docs_init` ([PR #2](https://github.com/jkoogit/llok/pull/2)) | 보스 검토 대기 | 문서·하네스·가이드 작성, `check-harness` 오류 0건, PR 생성 | 아지(Pickle) |
+| T-0001 하네스·문서·가이드 첫 PR | [#1](https://github.com/jkoogit/llok/issues/1) | `task/T-0001_harness_docs_init` ([PR #2](https://github.com/jkoogit/llok/pull/2)) | 보스 검토 대기 (CI 통과) | 문서·하네스·가이드 작성, `check-harness` 오류 0건(로컬·CI), PR 생성 | 아지(Pickle) |
 | T-0002 우분투 DB RBAC·Whisper 설치 | #1 후속 | 보스 실행 | 대기 | [우분투 설치 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) 체크리스트 실행·검증 결과 회신 | 보스 |
 
 ## 3. 완료된 태스크
@@ -30,13 +31,15 @@ updated: 2026-12-19
 | --- | --- | --- | --- |
 | 0P-01 첫 이슈 등록 | Issue #1 등록, `dev`/`stg`/`main` 브랜치 확인 | 완료 | [#1](https://github.com/jkoogit/llok/issues/1) |
 | 0P-02~07 하네스·문서·가이드 | `AGENTS.md`, `.ai/skills/`, `docs/` 허브, 검사 스크립트, 환경 정책, 우분투 가이드 | [PR #2](https://github.com/jkoogit/llok/pull/2) 검토 대기 | T-0001 |
+| 0P-04 CI 워크플로 등록 | `.github/workflows/harness.yml` 보스 등록(커밋 `c2901d6`), PR #2 CI `harness` 통과 | 완료 (`BKL-INFRA-006`) | [run 50478135859](https://github.com/jkoogit/llok/actions/runs/50478135859) |
+| 0P-09 확정 사항 반영 | `goose` 확정(데이터 표준 5.9·우분투 가이드 2.8), `moabona.com` 포트 매핑(38090/48090/58090) 반영 | [PR #2](https://github.com/jkoogit/llok/pull/2) 검토 대기 | T-0001 |
 
 ## 4. 다음 할 일 (우선순위 순)
 
 1. **보스**: T-0001 PR 검토 → 보완·반영·폐기 결정. (`dev` 머지는 보스 확인 후)
 2. **보스**: [우분투 설치 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) 실행 — ① PostgreSQL `llok_dev/stg/prd` RBAC, ② Whisper STT 기동·검증. 결과를 회신하면 문서 `status`를 `confirmed`로 올린다.
 3. **아지/빌더**: 보스 피드백 반영 후 `#태스크정리` → `dev` 머지 → 1차 계획(핵심 수직 슬라이스) 수립.
-4. **결정 대기**: Cloudflare llok 터널·도메인(0차 범위 밖, BKL-INFRA-001), 로그인 방식(3차), 디자인 토큰 상세(1차).
+4. **Cloudflare 라우트 등록**: `devllok`/`stgllok`/`llok.moabona.com` → `38090`/`48090`/`58090` (도메인·포트 확정, 라우트 등록은 `BKL-INFRA-001`, 3차 이전). **결정 대기**: 로그인 방식(3차), 디자인 토큰 상세(1차).
 
 ## 5. 백로그 요약
 
@@ -44,10 +47,10 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 상태 |
 | --- | --- | --- | --- |
-| BKL-INFRA-001 | Cloudflare llok 전용 터널·도메인 결정 (기존 `jk-tunnel`·`jkws-tunnel`과 분리) | P2 | 대기 (3차 이전) |
+| BKL-INFRA-001 | Cloudflare llok 라우트 등록 (도메인·포트 확정: `devllok`/`stgllok`/`llok.moabona.com` → 38090/48090/58090) | P2 | 도메인·포트 확정 · 라우트 등록 대기 |
 | BKL-INFRA-002 | DB 역할 6개 생성·권한 부여·검증 실행 (보스, `jkub`) | P0 | 대기 |
 | BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | 대기 |
-| BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록 (원본은 `scripts/harness-workflow.yml`) | P0 | 대기 |
+| BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록·CI 통과 | P0 | 완료 (2026-12-19) |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | 대기 |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | 대기 |
 | BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | 대기 |
@@ -61,9 +64,11 @@ updated: 2026-12-19
 
 - **비밀값 금지**: `.env`, `*.jks`, `*.keystore`, `google-services.json`, API 키·DB 비밀번호를 저장소·문서·이슈·PR에 남기지 않는다. ([환경·시크릿 정책](/docs/00.인프라/07.환경설정/01.환경별_설정_및_시크릿관리정책.md))
 - **브랜치 게이트**: `task/* → dev`만 자유롭게. `dev → stg`는 `#태스크승급`. **`stg → main`은 보스 승인 후**.
-- **문서 검사**: 문서 변경 PR은 `node scripts/check-harness.mjs` 오류 0건이어야 한다. CI 워크플로는 [scripts/harness-workflow.yml](/scripts/harness-workflow.yml)에 준비했고 `.github/workflows/harness.yml` 등록 대기(권한 문제, `BKL-INFRA-006`).
+- **문서 검사**: 문서 변경 PR은 `node scripts/check-harness.mjs` 오류 0건이어야 한다. CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml)로 PR마다 자동 실행한다(2026-12-19 PR #2 CI `harness` 통과, `BKL-INFRA-006` 완료).
 - **민감정보**: 통화녹음·문자·사진 EXIF는 저장·로그·AI 전송 전에 마스킹/제거. AI에는 리사이즈·EXIF 제거본만.
 - **DB 권한**: 서비스 런타임은 `app_user` 계열(DML 전용)만. `ops_migrator` 계열 자격증명은 운영 작업에만 쓴다. 로컬에서 `prd` DB에 직접 접속하지 않는다.
+- **마이그레이션**: 서버 스키마 변경은 `goose`(`pressly/goose`)로만 하고 `llok_<env>_ops_migrator`로 실행한다. 이력은 `db_ops.goose_db_version`에 남긴다. ([데이터 표준 5.9](/docs/04.데이터/00.데이터표준정의서.md))
+- **포트·도메인**: `devllok.moabona.com`→`38090`(dev) · `stgllok.moabona.com`→`48090`(stg) · `llok.moabona.com`→`58090`(prd). Whisper(`127.0.0.1:18110`)는 내부 전용으로 Cloudflare에 노출하지 않는다. ([환경 정책 2.1](/docs/00.인프라/07.환경설정/01.환경별_설정_및_시크릿관리정책.md))
 
 ## 7. 최근 회고·리뷰
 
@@ -86,3 +91,4 @@ updated: 2026-12-19
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-19 | [0001-01] | T-0001 | 아지 (Pickle) | 0차 하네스·문서 허브 초기 구성 및 STATUS SSOT 신설 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 첫 PR (Issue #1, PR #2) |
+| 2026-12-19 | [0001-02] | T-0001 | 아지 (Pickle) | CI 워크플로 등록·통과 반영(`BKL-INFRA-006` 완료), `goose` 확정, `moabona.com` 포트 매핑(38090/48090/58090) 반영 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 갱신 |
