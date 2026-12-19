@@ -8,8 +8,9 @@
  *      - 금지: file:// URI, Windows 드라이브 절대경로, /Users·/home·/root·/mnt, ~/, UNC 경로
  *      - 링크 대상(저장소 루트 기준 `/...` 또는 문서 기준 상대경로)이 실제로 존재하는지
  *   3. 문서 마지막에 9컬럼 작업 이력표가 정확한 헤더와 1개 이상의 행으로 있는지
- *   4. docs/ 하위 각 주제 폴더에 README_주제.md가 있는지
- *   5. docs/07.회고/ 의 회고 문서(README_주제.md, README.md 제외)에 Keep / Problem / Try 절이 있는지
+ *   4. docs/ 하위 모든 폴더에 README_주제.md가 있는지
+ *   5. docs/03.개발/06.회고/ 의 회고 문서(README_주제.md, README.md 제외)에 Keep / Problem / Try 절이 있는지
+ *   6. docs/ 아래 문서는 최대 2단계 폴더 깊이(docs/NN.분류/MM.하위/파일.md)까지만 있는지 (docs/STATUS.md 제외)
  *
  * 사용법:
  *   node scripts/check-harness.mjs
@@ -312,13 +313,39 @@ function checkTopicReadmes() {
     errors.push(`  - docs/ — docs 폴더가 없습니다.`);
     return;
   }
-  const entries = readdirSync(DOCS_DIR, { withFileTypes: true });
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
-    const readme = join(DOCS_DIR, entry.name, 'README_주제.md');
-    if (!existsSync(readme)) {
-      errors.push(
-        `  - docs/${entry.name}/ — 주제 폴더에 README_주제.md가 없습니다.`,
+  // docs/ 아래 모든 하위 폴더(2단계 포함)에 README_주제.md가 있어야 한다.
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+      const full = join(dir, entry.name);
+      const readme = join(full, 'README_주제.md');
+      if (!existsSync(readme)) {
+        errors.push(
+          `  - ${relPath(full)}/ — 폴더에 README_주제.md가 없습니다.`,
+        );
+      }
+      walk(full);
+    }
+  };
+  walk(DOCS_DIR);
+}
+
+/* ------------------------------------------------------------------ */
+/* 규칙 6: 폴더 깊이 최대 2단계                                           */
+/* ------------------------------------------------------------------ */
+
+function checkMaxDepth(files) {
+  for (const file of files) {
+    const rel = relPath(file); // docs/...
+    if (rel === 'docs/STATUS.md') continue;
+    const parts = rel.split('/');
+    // parts[0] = docs, 마지막 = 파일명. 폴더 깊이 = parts.length - 2
+    const folderDepth = parts.length - 2;
+    if (folderDepth > 2) {
+      addError(
+        file,
+        null,
+        `문서 폴더 깊이가 ${folderDepth}단계입니다(최대 2단계: docs/NN.분류/MM.하위/파일.md 까지).`,
       );
     }
   }
@@ -330,7 +357,7 @@ function checkTopicReadmes() {
 
 function checkRetroSections(file, rawLines) {
   const rel = relPath(file);
-  if (!rel.startsWith('docs/07.회고/')) return;
+  if (!rel.startsWith('docs/03.개발/06.회고/')) return;
   const base = posix.basename(rel);
   if (base === 'README_주제.md' || base === 'README.md') return;
 
@@ -363,10 +390,11 @@ function main() {
   }
 
   checkTopicReadmes();
+  checkMaxDepth(files);
 
   console.log('🔎 실록샐록(llok) 하네스 검사');
   console.log(`   - 대상: docs/**/*.md ${checkedFiles}개 문서`);
-  console.log('   - 규칙: status front matter · 상대경로 링크 · 하단 9컬럼 이력표 · README_주제.md · 회고 Keep/Problem/Try');
+  console.log('   - 규칙: status front matter · 상대경로 링크 · 하단 9컬럼 이력표 · README_주제.md(전체 폴더) · 회고 Keep/Problem/Try · 최대 2단계 깊이');
 
   if (errors.length > 0) {
     console.error(`\n❌ 오류 ${errors.length}건:`);
