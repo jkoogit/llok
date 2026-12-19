@@ -36,7 +36,7 @@ updated: 2026-12-19
 1. **보스**: T-0001 PR 검토 → 보완·반영·폐기 결정. (`dev` 머지는 보스 확인 후)
 2. **보스**: [우분투 설치 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) 실행 — ① PostgreSQL `llok_dev/stg/prd` RBAC, ② Whisper STT 기동·검증. 결과를 회신하면 문서 `status`를 `confirmed`로 올린다.
 3. **아지/빌더**: 보스 피드백 반영 후 `#태스크정리` → `dev` 머지 → 1차 계획(핵심 수직 슬라이스) 수립.
-4. **결정 대기**: Cloudflare llok 터널·도메인(0차 범위 밖, BKL-001), 로그인 방식(3차), 디자인 토큰 상세(1차).
+4. **결정 대기**: Cloudflare llok 터널·도메인(0차 범위 밖, BKL-INFRA-001), 로그인 방식(3차), 디자인 토큰 상세(1차).
 
 ## 5. 백로그 요약
 
@@ -44,20 +44,24 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 상태 |
 | --- | --- | --- | --- |
-| BKL-001 | Cloudflare llok 전용 터널·도메인 결정 (기존 `jk-tunnel`과 분리) | P2 | 대기 (3차 이전) |
-| BKL-002 | DB 역할 생성·권한 부여 실행 및 검증 (보스, `jkub`) | P0 | 대기 |
-| BKL-003 | Whisper STT 설치·속도 측정(모델 선택) | P1 | 대기 |
-| BKL-004 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | 대기 |
-| BKL-005 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | 대기 |
-| BKL-006 | Android 프로젝트 골격·Gradle 버전 카탈로그 | P1 | 대기 |
-| BKL-007 | Go API 골격·CI(빌드/테스트 job) 추가 | P1 | 대기 |
-| BKL-008 | 디자인 토큰(Color/Type/Spacing)·화면 목록(`SCR-XXX`) 문서 | P2 | 대기 |
+| BKL-INFRA-001 | Cloudflare llok 전용 터널·도메인 결정 (기존 `jk-tunnel`·`jkws-tunnel`과 분리) | P2 | 대기 (3차 이전) |
+| BKL-INFRA-002 | DB 역할 6개 생성·권한 부여·검증 실행 (보스, `jkub`) | P0 | 대기 |
+| BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | 대기 |
+| BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록 (원본은 `scripts/harness-workflow.yml`) | P0 | 대기 |
+| BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | 대기 |
+| BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | 대기 |
+| BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | 대기 |
+| BKL-AND-001 | Android 프로젝트 골격·Gradle 버전 카탈로그·Compose 설정 | P1 | 대기 |
+| BKL-GO-001 | Go API 골격·CI(빌드/테스트 job) 추가 | P1 | 대기 |
+| BKL-DES-001 | 디자인 토큰(Color/Type/Spacing)·화면 목록(`SCR-XXX`) 문서 | P2 | 대기 |
+
+> 전체 목록은 [docs/06.백로그/README_주제.md](/docs/06.백로그/README_주제.md)에 있다.
 
 ## 6. P0 (지금 지켜야 할 것)
 
 - **비밀값 금지**: `.env`, `*.jks`, `*.keystore`, `google-services.json`, API 키·DB 비밀번호를 저장소·문서·이슈·PR에 남기지 않는다. ([환경·시크릿 정책](/docs/00.인프라/07.환경설정/01.환경별_설정_및_시크릿관리정책.md))
 - **브랜치 게이트**: `task/* → dev`만 자유롭게. `dev → stg`는 `#태스크승급`. **`stg → main`은 보스 승인 후**.
-- **문서 검사**: 문서 변경 PR은 `node scripts/check-harness.mjs` 오류 0건이어야 한다. CI [harness.yml](/.github/workflows/harness.yml)이 PR마다 자동 실행한다.
+- **문서 검사**: 문서 변경 PR은 `node scripts/check-harness.mjs` 오류 0건이어야 한다. CI 워크플로는 [scripts/harness-workflow.yml](/scripts/harness-workflow.yml)에 준비했고 `.github/workflows/harness.yml` 등록 대기(권한 문제, `BKL-INFRA-006`).
 - **민감정보**: 통화녹음·문자·사진 EXIF는 저장·로그·AI 전송 전에 마스킹/제거. AI에는 리사이즈·EXIF 제거본만.
 - **DB 권한**: 서비스 런타임은 `app_user` 계열(DML 전용)만. `ops_migrator` 계열 자격증명은 운영 작업에만 쓴다. 로컬에서 `prd` DB에 직접 접속하지 않는다.
 
