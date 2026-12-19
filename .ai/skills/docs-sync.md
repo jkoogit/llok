@@ -36,7 +36,7 @@
 8. 검사 실행:
 
 ```bash
-node scripts/check-harness.mjs
+python3 scripts/check_harness.py
 ```
 
 9. 오류 0건을 확인하고 PR 본문에 결과를 적는다.
