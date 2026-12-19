@@ -12,11 +12,12 @@ updated: 2026-12-19
 
 ## 1. 현재 단계
 
-- **0차 계획 — 하네스·인프라·표준 기반 구축** (마무리 단계: 문서·하네스 완료, `jkub` DB RBAC·Whisper 적용 완료, PR #2 최종 현행화 후 `dev` 머지)
-- 기준 이슈: [#1 [0000] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1)
-- 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md)
-- 작업 브랜치: `task/T-0001_harness_docs_init` → [PR #2](https://github.com/jkoogit/llok/pull/2) (`dev` 대상, 최종 현행화 `[0001-05]` 커밋 후 CI `harness` 통과 → `dev` 머지)
-- 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
+- **0차 계획 완료 (2026-12-19)** — 하네스·인프라·표준 기반 구축 종료: `docs/` 6대 분류·검사 게이트·CI, `jkub` DB RBAC(`llok_dev/stg/prd`, 보스 실행 확인 완료)·Whisper(`llok_whisper`), Cloudflare `jk-tunnel` llok 라우트 3개 등록·CNAME Proxied 검증 완료. 회고: [261219_0차회고_하네스_인프라_표준기반_구축.md](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md)
+- **다음 단계**: **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`)
+- 기준 이슈: [#1 [0000] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19)
+- 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) (0차, 종료)
+- 최근 작업: `task/T-0002_phase0_retro_and_sync` → `dev` 머지 → `dev → stg` 승급 (0차 회고·Cloudflare 완료 반영, `[0002-01]`)
+- 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10; `jk-tunnel` 라우트 3개·CNAME Proxied 등록·검증 완료), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료·보스 실행 확인), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
 - 문서 구조(2026-12-19 확정, A안): `docs/` **6대 분류**(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`) + 하위 폴더, **최대 2단계 깊이**, 모든 폴더에 `README_주제.md`. 규칙은 [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md)
 
 ## 2. 활성 태스크
@@ -25,6 +26,7 @@ updated: 2026-12-19
 | --- | --- | --- | --- | --- | --- |
 | T-0001 하네스·문서·가이드 첫 PR | [#1](https://github.com/jkoogit/llok/issues/1) | `task/T-0001_harness_docs_init` ([PR #2](https://github.com/jkoogit/llok/pull/2)) | `dev` 머지 (최종 현행화 CI 통과) | 문서·하네스·가이드 작성, `check-harness` 오류 0건(로컬·CI), PR 생성 | 아지(Pickle) |
 | T-0002 우분투 DB RBAC·Whisper 설치 | #1 후속 | 보스 실행 | 완료 (2026-12-19) | [우분투 설치 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) 체크리스트 실행 — DB RBAC·`db_ops` 적용, Whisper `llok_whisper` `/health` OK | 보스 |
+| T-0002 0차 회고·Cloudflare 완료 반영·`dev → stg` 승급 | #1 후속 | `task/T-0002_phase0_retro_and_sync` | `dev` 머지 → `stg` 승급 (2026-12-19) | 0차 회고(`Keep / Problem / Try`) 작성, `BKL-INFRA-001` 완료, `dev` 머지·`dev → stg` 승급, `check-harness` 오류 0건 | 아지(Pickle) |
 
 ## 3. 완료된 태스크
 
@@ -37,13 +39,13 @@ updated: 2026-12-19
 | 0P-10 포트·DB·Docker 현행화 | 최종 `jkub` 구성 반영: 앱 `38070`/`48070`/`58070`(`PORT=3000`), DB `35432`/`45432`/`55432`와 `app_user_<env>`/`ops_migrator_<env>`, Docker Compose(`ghcr.io/jkoogit/llok:{dev,stg,latest}`, `jk-dev-net`), Whisper `llok_whisper:8000` | [PR #2](https://github.com/jkoogit/llok/pull/2) `dev` 머지 | T-0001 |
 | 0P-11 A안 문서 구조 개편 | `docs/`를 6대 분류(`00.프로젝트`~`05.학습`) + 하위 폴더(최대 2단계)로 재편, 모든 폴더 `README_주제.md`, 링크·AGENTS·스킬·`check-harness.mjs`(회고 경로·전체 폴더 README·깊이 검사) 현행화 | [PR #2](https://github.com/jkoogit/llok/pull/2) `dev` 머지 | T-0001 |
 | 0P-12 `jkub` 실서버 적용 | `llok_{dev,stg,prd}` RBAC(`app_user_<env>`/`ops_migrator_<env>`, `db_ops` 스키마) 적용, Whisper `llok_whisper` 기동(`127.0.0.1:28070→8000`, `Systran/faster-whisper-medium`, `/health` OK), 서버 경로 `/opt/infra/llok/{dev,stg,prd,whisper}` 확정, 루트 `README.md` 정리·문서 현행화 | 완료 (2026-12-19) | T-0002 · PR #2 (Issue #1) |
+| 0P-13 0차 회고·Cloudflare 완료 반영 | 0차 회고(`Keep / Problem / Try`) 작성, `BKL-INFRA-001` Cloudflare `jk-tunnel` 라우트 3개·CNAME Proxied 검증 완료 처리, `llok_dev/stg/prd` RBAC 보스 실행 확인 반영, 0차 계획 종료 | 완료 (2026-12-19), `dev` 머지 → `stg` 승급 | T-0002 |
 
 ## 4. 다음 할 일 (우선순위 순)
 
-1. **0차 마무리**: PR #2 `dev` 머지 완료 확인 → 0차 회고(`Keep / Problem / Try`)를 [docs/03.개발/06.회고/README_주제.md](/docs/03.개발/06.회고/README_주제.md)에 작성 → 1차 계획(핵심 수직 슬라이스) 수립.
+1. **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`): 1차 MVP 범위(PRD 8장)·화면·데이터 설계 초안을 보스 확인 받고 Go API·Android 골격·수직 슬라이스 구현으로 이어간다. 0차 회고 Try(기준값 선확인, Go `Dockerfile`+`docker-publish.yml` Watchtower 연동)를 반영한다.
 2. **남은 검증(선택, 2차 전)**: [우분투 설치 가이드 2.5](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) 앱/운영 역할 DML·DDL 검증 쿼리, Whisper 샘플 전사, `moabogo` 정상 동작 확인.
-3. **아지/빌더**: 1차 계획 — Go API·Android 골격, 1차 수직 슬라이스 구현.
-4. **Cloudflare 라우트 등록**: `devllok`/`stgllok`/`llok.moabona.com` → `38070`/`48070`/`58070` (도메인·포트 확정, 라우트 등록은 `BKL-INFRA-001`, 3차 이전). **결정 대기**: 로그인 방식(3차), 디자인 토큰 상세(1차).
+3. **결정 대기**: 로그인 방식(3차), 디자인 토큰 상세(1차), Cloudflare 2FA TOTP 금고 등록 여부(선택, 다음 Cloudflare 로그인 전).
 
 ## 5. 백로그 요약
 
@@ -51,7 +53,7 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 상태 |
 | --- | --- | --- | --- |
-| BKL-INFRA-001 | Cloudflare llok 라우트 등록 (도메인·포트 확정: `devllok`/`stgllok`/`llok.moabona.com` → 38070/48070/58070) | P2 | 도메인·포트 확정 · 라우트 등록 대기 |
+| BKL-INFRA-001 | Cloudflare llok 라우트 등록 (`jk-tunnel`: `devllok`/`stgllok`/`llok.moabona.com` → 38070/48070/58070) | P2 | 완료 (2026-12-19, 라우트 3개·CNAME Proxied 검증) |
 | BKL-INFRA-002 | DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 (`jkub`, 포트 35432/45432/55432) | P0 | 완료 (2026-12-19, `llok_*` RBAC·`db_ops` 적용) |
 | BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | 설치·기동 완료 (`llok_whisper`, `127.0.0.1:28070`, `Systran/faster-whisper-medium`, `/health` OK) · 전사 속도 측정은 2차 |
 | BKL-INFRA-006 | CI 워크플로 `.github/workflows/harness.yml` 등록·CI 통과 | P0 | 완료 (2026-12-19) |
@@ -72,11 +74,11 @@ updated: 2026-12-19
 - **민감정보**: 통화녹음·문자·사진 EXIF는 저장·로그·AI 전송 전에 마스킹/제거. AI에는 리사이즈·EXIF 제거본만.
 - **DB 권한**: 서비스 런타임은 `app_user_<env>`(DML 전용)만. `ops_migrator_<env>` 자격증명(`DB_OPS_URL`)은 마이그레이션·운영 작업에만 쓴다. 로컬에서 `prd` DB에 직접 접속하지 않는다.
 - **마이그레이션**: 서버 스키마 변경은 `goose`(`pressly/goose`)로만 하고 `ops_migrator_<env>`(`DB_OPS_URL`)로 실행한다. 이력은 `db_ops.goose_db_version`에 남긴다. ([데이터 표준 5.9](/docs/02.설계/07.데이터/00.데이터표준정의서.md))
-- **포트·도메인**: `devllok.moabona.com`→`38070`(dev) · `stgllok.moabona.com`→`48070`(stg) · `llok.moabona.com`→`58070`(prd), 컨테이너 `:3000`(`PORT=3000`)·`jk-dev-net`. DB는 환경별 컨테이너 `pdfowers-postgres-{dev,stg,prd}`(`35432`/`45432`/`55432`). 서버 폴더는 `/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`. Whisper(`llok_whisper:8000`, 호스트 루프백 `127.0.0.1:28070`, `Systran/faster-whisper-medium`)는 내부 전용으로 Cloudflare에 노출하지 않는다. ([환경 정책 2.1](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md))
+- **포트·도메인**: `devllok.moabona.com`→`38070`(dev) · `stgllok.moabona.com`→`48070`(stg) · `llok.moabona.com`→`58070`(prd), 컨테이너 `:3000`(`PORT=3000`)·`jk-dev-net`. DB는 환경별 컨테이너 `pdfowers-postgres-{dev,stg,prd}`(`35432`/`45432`/`55432`). 서버 폴더는 `/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`. Whisper(`llok_whisper:8000`, 호스트 루프백 `127.0.0.1:28070`, `Systran/faster-whisper-medium`)는 내부 전용으로 Cloudflare에 노출하지 않는다. Cloudflare `jk-tunnel`에 `devllok`/`stgllok`/`llok.moabona.com` 라우트 3개와 Proxied CNAME을 2026-12-19 등록·검증했다. ([환경 정책 2.1](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md))
 
 ## 7. 최근 회고·리뷰
 
-- 아직 없음. 0차 완료 시 [docs/03.개발/06.회고/README_주제.md](/docs/03.개발/06.회고/README_주제.md)에 첫 회고(`Keep / Problem / Try`)를 남긴다.
+- [261219_0차회고_하네스_인프라_표준기반_구축.md](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) — 0차 계획 종료 회고 (2026-12-19, 성공): `Keep / Problem / Try`·지표. 목록은 [docs/03.개발/06.회고/README_주제.md](/docs/03.개발/06.회고/README_주제.md)
 
 ## 8. 문서 지도
 
@@ -97,3 +99,4 @@ updated: 2026-12-19
 | 2026-12-19 | [0001-03] | T-0001 | 아지 (Pickle) | 최종 `jkub` 구성 현행화: 앱 38070/48070/58070(`PORT=3000`), DB 35432/45432/55432·`app_user_<env>`/`ops_migrator_<env>`, Docker Compose(`ghcr.io/jkoogit/llok:{dev,stg,latest}`, `jk-dev-net`), Whisper `llok_whisper:8000` | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 갱신 |
 | 2026-12-19 | [0001-04] | T-0001 | 아지 (Pickle) | A안 문서 구조 개편 반영: 6대 분류(`00.프로젝트`~`05.학습`)·최대 2단계 깊이·전체 폴더 `README_주제.md`, 문서 지도·경로 갱신 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 갱신 |
 | 2026-12-19 | [0001-05] | T-0001 | 아지 (Pickle) | `jkub` 실제 적용값 반영: Whisper `127.0.0.1:28070`·`Systran/faster-whisper-medium`(`llok_whisper`, `/health` OK), 서버 폴더 `/opt/infra/llok/{dev,stg,prd,whisper}`, PostgreSQL `pdfowers-postgres-{dev,stg,prd}`(`devdbusr`/`stgdbusr`/`prddbusr`)·`llok_*` RBAC·`db_ops` 적용 완료, `README.md` 정리, PR #2 최종 현행화 | Pickle | Claude | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 (`dev` 머지) |
+| 2026-12-19 | [0002-01] | T-0002 | 아지 (Pickle) | 0차 완료 반영: 회고·Cloudflare 라우트 3개(`BKL-INFRA-001` 완료)·`dev/stg` RBAC 보스 확인, 0차 종료 및 1차 다음 단계 정리, `dev` 머지 후 `dev → stg` 승급 | Pickle | Claude | [0차 회고](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) | 0차 회고 (`dev → stg`) |
