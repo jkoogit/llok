@@ -20,10 +20,10 @@ updated: 2026-12-19
 
 | ID | 항목 | 우선순위 | 출처 | 상태 | 담당 |
 | --- | --- | :---: | --- | :---: | --- |
-| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — 도메인·포트 확정(2026-12-19): `devllok.moabona.com`→`38090` · `stgllok.moabona.com`→`48090` · `llok.moabona.com`→`58090` (Whisper `18110` 내부 전용·미노출) | P2 | [우분투 가이드 3.1](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 도메인·포트 확정 · 라우트 등록 대기 (3차 이전) | 보스 |
-| BKL-INFRA-002 | `jkub` DB 역할 6개 생성·권한 부여·검증 실행 | P0 | [우분투 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스 |
-| BKL-INFRA-003 | Whisper STT 설치·모델 선택·속도 측정 | P1 | [우분투 가이드 4장](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스 |
-| BKL-INFRA-004 | DB 5432 포트 노출 범위 점검(공인/LAN 차단 검토) | P1 | [우분투 가이드 6장](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스/PM |
+| BKL-INFRA-001 | Cloudflare llok 라우트 등록 — 도메인·포트 확정(2026-12-19): `devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070` (`jk-dev-net`, 컨테이너 `:3000`; Whisper `llok_whisper:8000` 내부 전용·호스트 루프백 `18110` 미노출) | P2 | [우분투 가이드 3.1](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 도메인·포트 확정 · 라우트 등록 대기 (3차 이전) | 보스 |
+| BKL-INFRA-002 | `jkub` DB 역할 6개(`app_user_<env>`/`ops_migrator_<env>`) 권한 부여·검증 실행 (dev `35432` / stg `45432` / prd `55432`) | P0 | [우분투 가이드](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스 |
+| BKL-INFRA-003 | Whisper STT 컨테이너 `llok_whisper` 설치·모델 선택·속도 측정 (`jk-dev-net`, `http://llok_whisper:8000`) | P1 | [우분투 가이드 4장](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스 |
+| BKL-INFRA-004 | DB 포트(35432/45432/55432) 노출 범위 점검(공유기 포워딩/LAN 차단 검토) | P1 | [우분투 가이드 6장](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 보스/PM |
 | BKL-INFRA-005 | Whisper 이미지 태그 고정·업데이트/롤백 절차 문서화 | P2 | [우분투 가이드 4.5](/docs/00.인프라/04.Ubuntu/01.llok_우분투_DB_Whisper_설치가이드.md) | 대기 | 인프라 |
 | BKL-INFRA-006 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml) 등록 — 보스가 PR #2 브랜치에 등록(커밋 `c2901d6`), PR #2 CI `harness` 통과(SUCCESS) | P0 | 첫 PR | 완료 | 보스 |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 대기 | PM |
@@ -45,3 +45,4 @@ updated: 2026-12-19
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-19 | [0001-01] | T-0001 | 아지 (Pickle) | 백로그 주제 허브 신설, 0차에서 도출된 후속 작업 19건 등록 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 첫 PR (Issue #1) |
 | 2026-12-19 | [0001-02] | T-0001 | 아지 (Pickle) | `BKL-INFRA-006` 완료(CI 워크플로 등록·통과), `BKL-INFRA-001`을 도메인·포트 확정·라우트 등록 대기로 갱신 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
+| 2026-12-19 | [0001-03] | T-0001 | 아지 (Pickle) | 최종 `jkub` 구성 반영: `BKL-INFRA-001` 포트 38070/48070/58070, `BKL-INFRA-002`·`003`·`004`를 환경별 DB 포트(35432/45432/55432)·역할·`llok_whisper:8000`로 갱신 | Pickle | Claude | [0차 계획](/docs/05.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | PR #2 |
