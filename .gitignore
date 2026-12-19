@@ -1,0 +1,84 @@
+# ================================================================
+# 실록샐록(llok) .gitignore
+# 비밀값·로컬 환경 파일·서명 키·빌드 산출물은 절대 커밋하지 않는다.
+# 환경변수 목록은 .env.example 참고, 정책은 docs/00.인프라/07.환경설정/
+# ================================================================
+
+# --- 환경 파일 (예시 파일만 커밋) ---
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.env
+!.env.example
+secrets/
+*.secret
+*.secrets
+
+# --- Android 서명 키 / 구글 설정 / 로컬 설정 ---
+*.jks
+*.keystore
+key.properties
+local.properties
+google-services.json
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.cer
+
+# --- 서비스 계정 · 자격증명 JSON ---
+service-account*.json
+*-service-account*.json
+credentials*.json
+
+# --- Android / Gradle ---
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+*.hprof
+
+# --- Go ---
+bin/
+*.exe
+*.test
+*.out
+/vendor/
+coverage.out
+coverage.html
+llok-api
+
+# --- Docker ---
+docker-compose.override.yml
+*.pid
+
+# --- 로그 / 임시 ---
+*.log
+logs/
+tmp/
+.tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# --- OS / 에디터 ---
+.DS_Store
+Thumbs.db
+.vscode/
+*.code-workspace
+
+# --- AI/에이전트 로컬 전용 ---
+agentwork/.agent-env
+.claude/settings.local.json
