@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 실록샐록(llok) 하네스 검사 스크립트 (zero-dependency, Node.js 20+)
+ * 실록셀록(llok) 하네스 검사 스크립트 (zero-dependency, Node.js 20+)
  *
  * 검사 항목 (docs/**\/*.md):
  *   1. 문서 최상단 front matter의 `status:` 값이 draft | confirmed | deprecated 중 하나인지
@@ -392,7 +392,7 @@ function main() {
   checkTopicReadmes();
   checkMaxDepth(files);
 
-  console.log('🔎 실록샐록(llok) 하네스 검사');
+  console.log('🔎 실록셀록(llok) 하네스 검사');
   console.log(`   - 대상: docs/**/*.md ${checkedFiles}개 문서`);
   console.log('   - 규칙: status front matter · 상대경로 링크 · 하단 9컬럼 이력표 · README_주제.md(전체 폴더) · 회고 Keep/Problem/Try · 최대 2단계 깊이');
 
