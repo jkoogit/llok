@@ -26,7 +26,7 @@ updated: 2026-12-20
 | BKL-INFRA-004 | DB 포트(35432/45432/55432) 노출 범위 점검(공유기 포워딩/LAN 차단 검토) | P1 | [서비스점검 체크리스트 6장](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) | 대기 | 보스/PM |
 | BKL-INFRA-005 | Whisper 이미지 태그 고정·업데이트/롤백 절차 문서화 | P2 | [Whisper STT 설치 가이드 4.5](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 대기 | 인프라 |
 | BKL-INFRA-006 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml) 등록 — 보스가 PR #2 브랜치에 등록(커밋 `c2901d6`), PR #2 CI `harness` 통과(SUCCESS) | P0 | 첫 PR | 완료 | 보스 |
-| BKL-INFRA-007 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml) 실행 명령을 `python3 scripts/check_harness.py` + `python3 -m unittest discover -s scripts -p "test_*.py"`로 전환(보스 GitHub 웹 수정) | P0 | 이슈 #5 · [P9 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | 대기 (보스) | 보스 |
+| BKL-INFRA-007 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml)를 Python 3(`scripts/check_harness.py`) 실행으로 전환(보스 커밋 `9098233`, 기존 `scripts/check-harness.mjs` 삭제) | P0 | 이슈 #5 · [P9 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | 완료 (2026-12-20, 커밋 9098233) | 보스 |
 | BKL-INFRA-008 | `jkub` 기존 `moabogo` 서비스 포트·네트워크 회귀 확인 — [서비스점검 체크리스트 5.1](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) 실행 (이슈 #5 항목 5) | P1 | 이슈 #5 · [서비스점검 체크리스트](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) | 대기 (보스) | 보스 |
 | BKL-INFRA-009 | Whisper `medium` 1분 한국어 샘플 전사 속도 측정 (실시간 0.5배 이내 확인, 이슈 #5 항목 6) | P1 | [Whisper STT 설치 가이드 4.1](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 대기 (보스) | 보스 |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) | 대기 | PM |
@@ -55,3 +55,4 @@ updated: 2026-12-20
 | 2026-12-19 | [0002-01] | T-0002 | 아지 (Pickle) | `BKL-INFRA-001` Cloudflare `jk-tunnel` llok 라우트 3개 등록·CNAME Proxied 검증 완료 처리 | Pickle | Claude | [0차 회고](/docs/03.개발/06.회고/261219_0차회고_하네스_인프라_표준기반_구축.md) | 0차 회고 (`dev` 머지 → `stg` 승급) |
 | 2026-12-20 | S02 (PKL) | P9 | 아지 (Pickle) | `BKL-INFRA-007` 등록: CI `harness.yml`을 Python 검사기·단위 테스트 실행으로 전환(보스) | Pickle | Claude | [하네스 Python 전환 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | [0005-09] |
 | 2026-12-20 | S02 (PKL) | P10 | 아지 (Pickle) | 이슈 #5 항목 ①~④ 처리 완료 반영, 남은 ⑤`moabogo` 회귀(`BKL-INFRA-008`)·⑥ UUID v7(`BKL-DATA-004`)·Whisper 샘플(`BKL-INFRA-009`) 등록, 분할 가이드·SSOT 링크 갱신 | Pickle | Claude | [00.인프라_기준값](/docs/02.설계/01.인프라/00.인프라_기준값.md) | [0005-10] |
+| 2026-12-20 | S03 (PKL) | P13 | 아지 (Pickle) | `BKL-INFRA-007`을 완료(2026-12-20, 커밋 `9098233`)로 갱신 — CI 워크플로 Python 3 전환·`check-harness.mjs` 삭제 반영 | Pickle | Claude | [S03-01 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) | [0012-13] |
