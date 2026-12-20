@@ -16,11 +16,12 @@ updated: 2026-12-20
 - **하네스 운영 규칙 현행화 완료 (2026-12-20, S01-01 / P7)** — 이슈 #6: 세션·이슈·브랜치·PR·승급 명명 규칙과 하네스 응답 접두어·전이표를 [03.브랜치_및_배포관리정책.md](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) 등에 반영, 한글명 `실록셀록` 통일. 리뷰: [261220_리뷰-P7](/docs/03.개발/05.리뷰/261220_리뷰-P7_하네스_운영규칙_문서현행화.md) · 회고: [261220_회고](/docs/03.개발/06.회고/261220_회고-하네스_운영규칙_문서현행화.md)
 - **하네스 검사 Python 전환·단위 테스트 완료 (2026-12-20, S02-01 / P9)** — 이슈 #5: `scripts/check-harness.mjs`의 6개 규칙을 Python 3 표준 라이브러리 전용 [scripts/check_harness.py](/scripts/check_harness.py)로 구현하고 [scripts/test_check_harness.py](/scripts/test_check_harness.py) 단위 테스트 54개를 추가했다. 실행 명령을 `python3 scripts/check_harness.py`로 현행화(기존 `.mjs`는 2026-12-20 보스 커밋 `9098233`에서 CI 전환 후 삭제, `BKL-INFRA-007` 완료). 리뷰: [261220_리뷰-P9](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md)
 - **S02-02 완료 (2026-12-20, P10)** — 이슈 #5 항목 2·3·4: 핵심 표준 문서 5종 `status: confirmed` 승격, 인프라 기준값 단일 SSOT [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md) 신설, 우분투 설치 가이드를 5개 문서로 분할, `.env.example`·문서 사설망 IP 마스킹. 리뷰: [261220_리뷰-P10](/docs/03.개발/05.리뷰/261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md) · 회고: [261220_회고-S02](/docs/03.개발/06.회고/261220_회고-S02_하네스Python전환_인프라SSOT정리.md)
-- **S03-01 진행 중 (2026-12-20, P13)** — 이슈 #12: `[태스크검토::SNN-NN]` 신설·전이표 확장, `#태스크시작` 인터뷰 요건 구체화, `#태스크정리` 3단계 강화·`dev` 머지 전 보스 검토, 보류/취소·`#세션정리` 클린 정리, `STATUS.md` 활성 태스크 관계 컬럼·클린 표 구조, `BKL-INFRA-007` 완료(커밋 `9098233`) 반영. 리뷰: [261220_리뷰-P13](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) · PR: [PR #13](https://github.com/jkoogit/llok/pull/13) (Draft, 보스 머지 전 검토 대기)
-- **다음 단계**: `S03-01` 보스 머지 전 검토·머지 → `S03` 후속 태스크 — 이슈 #5는 항목 ①~④ 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ UUID v7 `BKL-DATA-004`·Whisper 샘플 `BKL-INFRA-009`), **1차 계획(핵심 수직 슬라이스) 수립** (`BKL-PLAN-001`)
-- 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19)
+- **S03-01 완료 (2026-12-20, P13)** — 이슈 #12: `[태스크검토::SNN-NN]` 신설·전이표 확장, `#태스크시작` 인터뷰 요건 구체화, `#태스크정리` 3단계 강화·`dev` 머지 전 보스 검토, 보류/취소·`#세션정리` 클린 정리, `STATUS.md` 활성 태스크 관계 컬럼·클린 표 구조, `BKL-INFRA-007` 완료(커밋 `9098233`) 반영. 리뷰: [261220_리뷰-P13](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) · PR: [PR #13](https://github.com/jkoogit/llok/pull/13) `dev` 머지 (`03127d8`)
+- **S03-02 완료 (2026-12-20, P14)** — 이슈 #12: S03 회고([261220_회고-S03](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md)) 작성과 `STATUS.md` 클린 정리(§2 활성 태스크 비움·§3 완료 태스크 P13·P14 반영), `dev → stg` 승급. PR: [PR #14](https://github.com/jkoogit/llok/pull/14) `dev` 머지
+- **다음 단계**: **1차 계획(핵심 수직 슬라이스) 수립**(`BKL-PLAN-001`) — 이슈 #5는 항목 ①~④ 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ UUID v7 `BKL-DATA-004`·Whisper 샘플 `BKL-INFRA-009`)
+- 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19) · [#12 [0012-DOCS] 하네스 태스크검토·인터뷰·STATUS 관리 규칙 개선](https://github.com/jkoogit/llok/issues/12) (CLOSED, 2026-12-20)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) (0차, 종료)
-- 최근 작업: `task/S03-01-PKL` ([PR #13](https://github.com/jkoogit/llok/pull/13), `[0012-13]`, 진행 중 — 보스 머지 전 검토 대기) · 직전: `task/S02-02-PKL` ([PR #10](https://github.com/jkoogit/llok/pull/10), `[0005-10]`) → `dev` 머지 → `stg` 승급 (보안 마스킹·표준 문서 confirmed·인프라 SSOT 분리·우분투 가이드 5분할, 2026-12-20)
+- 최근 작업: `task/S03-02-PKL` ([PR #14](https://github.com/jkoogit/llok/pull/14), `[0012-14]`, `dev` 머지 → `stg` 승급) · 직전: `task/S03-01-PKL` ([PR #13](https://github.com/jkoogit/llok/pull/13), `[0012-13]`, `dev` 머지 `03127d8`)
 - 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10; `jk-tunnel` 라우트 3개·CNAME Proxied 등록·검증 완료), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료·보스 실행 확인), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
 - 문서 구조(2026-12-19 확정, A안): `docs/` **6대 분류**(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`) + 하위 폴더, **최대 2단계 깊이**, 모든 폴더에 `README_주제.md`. 규칙은 [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md)
 
@@ -30,7 +31,7 @@ updated: 2026-12-20
 
 | 태스크 | 이슈 | 브랜치 | 상태 | 관계 (선행/보류/전환 사유) | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S03-01 하네스 검토·인터뷰·STATUS 규칙 개선 | [#12](https://github.com/jkoogit/llok/issues/12) | `task/S03-01-PKL` ([PR #13](https://github.com/jkoogit/llok/pull/13)) | 진행 중 (Draft PR, 보스 머지 전 검토 대기) | 선행: S02 완료 후 시작 · 보류: 없음 · 전환 사유: — | `[태스크검토::SNN-NN]`·전이표 확장, `#태스크시작` 인터뷰·머지 전 보스 검토, `#태스크정리` 3단계 강화, 보류/취소·세션정리 클린 정리, 대상 문서·스킬 현행화, 검증 3종 통과, CI `harness` 통과 | 아지(Pickle) |
+| (현재 활성 태스크 없음 — 클린 상태) | - | - | - | - | - | - |
 
 ## 3. 완료된 태스크
 
@@ -47,6 +48,8 @@ updated: 2026-12-20
 | P7 하네스 운영 규칙·문서 현행화 | S01-01 · 이슈 #6: 세션·이슈·브랜치·PR·승급 명명 규칙, 하네스 접두어·전이표, `실록셀록` 명칭 통일 | [PR #7](https://github.com/jkoogit/llok/pull/7) `dev` 머지 → `stg` 승급 (2026-12-20) | [0006-07] |
 | P9 하네스 검사 Python 3 전환·단위 테스트 | S02-01 · 이슈 #5: `scripts/check_harness.py`(표준 라이브러리 전용, `--extra-links` 선택)·`scripts/test_check_harness.py` 단위 테스트 54개, 실행 명령 현행화 | [PR #9](https://github.com/jkoogit/llok/pull/9) `dev` 머지 (2026-12-20) | [0005-09] |
 | P10 보안 마스킹·표준 승격·인프라 SSOT | S02-02 · 이슈 #5 항목 2·3·4: 사설망 IP 마스킹, 표준 문서 5종 `confirmed` 승격, [00.인프라_기준값.md](/docs/02.설계/01.인프라/00.인프라_기준값.md) SSOT 신설, 우분투 가이드 4→5분할, 백로그·리뷰·회고 | [PR #10](https://github.com/jkoogit/llok/pull/10) `dev` 머지 → `stg` 승급 (2026-12-20) | [0005-10] |
+| P13 하네스 태스크검토·인터뷰·STATUS 규칙 개선 | S03-01 · 이슈 #12: `[태스크검토::SNN-NN]` 신설·전이표 확장, `#태스크시작` 인터뷰 요건 구체화, `#태스크정리` 3단계 강화·`dev` 머지 전 보스 검토, 보류/취소·`#세션정리` 클린 정리, `STATUS.md` 활성 태스크 관계 컬럼·`BKL-INFRA-007` 완료 반영 | [PR #13](https://github.com/jkoogit/llok/pull/13) `dev` 머지 (2026-12-20) | [0012-13] |
+| P14 S03 회고 작성·STATUS 클린 정리 | S03-02 · 이슈 #12: S03 회고(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·완료 태스크 P13·P14 반영), `dev → stg` 승급 | [PR #14](https://github.com/jkoogit/llok/pull/14) `dev` 머지 → `stg` 승급 (2026-12-20) | [0012-14] |
 
 ## 4. 다음 할 일 (우선순위 순)
 
@@ -96,6 +99,7 @@ updated: 2026-12-20
 - [261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md](/docs/03.개발/05.리뷰/261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md) — S02-02 보안 마스킹·표준 문서 confirmed·인프라 SSOT 분리 리뷰 (2026-12-20, 통과)
 - [261220_회고-S02_하네스Python전환_인프라SSOT정리.md](/docs/03.개발/06.회고/261220_회고-S02_하네스Python전환_인프라SSOT정리.md) — S02 회고 (`Keep / Problem / Try`, 2026-12-20, 성공)
 - [261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) — S03-01 하네스 검토·인터뷰·STATUS 규칙 개선 리뷰 (2026-12-20, 1회 통과)
+- [261220_회고-S03_하네스_검토_인터뷰_규칙개선.md](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md) — S03 회고 (`Keep / Problem / Try`, 2026-12-20, 성공) · PR: [PR #13](https://github.com/jkoogit/llok/pull/13) · [PR #14](https://github.com/jkoogit/llok/pull/14)
 
 ## 8. 문서 지도
 
@@ -105,7 +109,7 @@ updated: 2026-12-20
 | 00.프로젝트 | [허브](/docs/00.프로젝트/README_주제.md) · [PRD 초안](/docs/00.프로젝트/01-prd-초안.md) |
 | 01.정책 | [허브](/docs/01.정책/README_주제.md) · [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md) · [환경별 설정·시크릿 정책](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md) · [브랜치·배포 관리정책](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) · [템플릿](/docs/01.정책/02.템플릿/README_주제.md) |
 | 02.설계 | [허브](/docs/02.설계/README_주제.md) · [인프라](/docs/02.설계/01.인프라/README_주제.md) · [인프라 기준값 SSOT](/docs/02.설계/01.인프라/00.인프라_기준값.md) · [아키텍처](/docs/02.설계/02.아키텍처/README_주제.md) · [기획](/docs/02.설계/03.기획/README_주제.md) · [디자인](/docs/02.설계/04.디자인/README_주제.md) · [화면](/docs/02.설계/05.화면/README_주제.md) · [프로그램](/docs/02.설계/06.프로그램/README_주제.md) · [데이터 표준정의서](/docs/02.설계/07.데이터/00.데이터표준정의서.md) |
-| 03.개발 | [허브](/docs/03.개발/README_주제.md) · [역할기반 하네스·루프 전략](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) · [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [구현](/docs/03.개발/03.구현/README_주제.md) · [테스트 전략·품질 게이트](/docs/03.개발/04.테스트/01-테스트전략_및_품질게이트.md) · [리뷰](/docs/03.개발/05.리뷰/README_주제.md) · [회고](/docs/03.개발/06.회고/README_주제.md) · [백로그](/docs/03.개발/07.백로그/README_주제.md) |
+| 03.개발 | [허브](/docs/03.개발/README_주제.md) · [역할기반 하네스·루프 전략](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) · [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [구현](/docs/03.개발/03.구현/README_주제.md) · [테스트 전략·품질 게이트](/docs/03.개발/04.테스트/01-테스트전략_및_품질게이트.md) · [리뷰](/docs/03.개발/05.리뷰/README_주제.md) · [회고](/docs/03.개발/06.회고/README_주제.md) · [S03 회고](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md) · [백로그](/docs/03.개발/07.백로그/README_주제.md) |
 | 04.운영 | [허브](/docs/04.운영/README_주제.md) · [점검](/docs/04.운영/01.점검/README_주제.md) · [우분투 설치 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) ([02 DB RBAC](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) · [03 Compose](/docs/04.운영/02.매뉴얼/03.llok_우분투_Docker_Compose_구성.md) · [04 Whisper](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) · [05 점검](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md)) |
 | 05.학습 | [허브](/docs/05.학습/README_주제.md) · [참고](/docs/05.학습/01.참고/README_주제.md) · [개념](/docs/05.학습/02.개념/README_주제.md) · [실험](/docs/05.학습/03.실험/README_주제.md) |
 
@@ -121,3 +125,4 @@ updated: 2026-12-20
 | 2026-12-20 | S02 (PKL) | P9 | 아지 (Pickle) | S02-01: 하네스 검사 Python 3 전환·단위 테스트 54개 반영, 실행 명령·백로그(`BKL-INFRA-007`)·리뷰 연결 | Pickle | Claude | [하네스 Python 전환 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | [0005-09] |
 | 2026-12-20 | S02 (PKL) | P10 | 아지 (Pickle) | S02-02: 이슈 #5 항목 2·3·4 처리(표준 5종 confirmed·인프라 SSOT 신설·우분투 가이드 5분할·사설 IP 마스킹), 백로그(`BKL-INFRA-008/009`·`BKL-DATA-004`)·리뷰·회고 반영, `dev → stg` 승급 | Pickle | Claude | [P10 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P10_보안마스킹_표준승격_인프라SSOT.md) | [0005-10] |
 | 2026-12-20 | S03 (PKL) | P13 | 아지 (Pickle) | S03-01: `[태스크검토]`·인터뷰·`#태스크정리` 3단계·보류/취소·클린 정리 규칙 반영, `BKL-INFRA-007` 완료(커밋 `9098233`), 활성 태스크 표 관계 컬럼·클린 구조 확립 | Pickle | Claude | [P13 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) | [0012-13] |
+| 2026-12-20 | S03 (PKL) | P14 | 아지 (Pickle) | S03-02: S03 회고 작성(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·§3 P13·P14 반영·§7 최근 회고·§8 문서 지도 최신화), `dev → stg` 승급 | Pickle | Claude | [S03 회고](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md) | [0012-14] |
