@@ -23,16 +23,16 @@ concurrency:
 
 jobs:
   check-harness:
-    name: check-harness.mjs
+    name: check_harness.py
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Python
+        uses: actions/setup-python@v4
         with:
-          node-version: 22
+          python-version: 3.8
 
       - name: Run harness checks
-        run: node scripts/check-harness.mjs
+        run: python scripts/check-harness.py
