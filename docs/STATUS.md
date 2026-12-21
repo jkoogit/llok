@@ -1,7 +1,7 @@
 ---
 status: draft
 title: 실록셀록 프로젝트 현황 (SSOT)
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 # 실록셀록(llok) 프로젝트 현황 — SSOT
@@ -19,11 +19,12 @@ updated: 2026-12-20
 - **S03-01 완료 (2026-12-20, P13)** — 이슈 #12: `[태스크검토::SNN-NN]` 신설·전이표 확장, `#태스크시작` 인터뷰 요건 구체화, `#태스크정리` 3단계 강화·`dev` 머지 전 보스 검토, 보류/취소·`#세션정리` 클린 정리, `STATUS.md` 활성 태스크 관계 컬럼·클린 표 구조, `BKL-INFRA-007` 완료(커밋 `9098233`) 반영. 리뷰: [261220_리뷰-P13](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) · PR: [PR #13](https://github.com/jkoogit/llok/pull/13) `dev` 머지 (`03127d8`)
 - **S03-02 완료 (2026-12-20, P14)** — 이슈 #12: S03 회고([261220_회고-S03](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md)) 작성과 `STATUS.md` 클린 정리(§2 활성 태스크 비움·§3 완료 태스크 P13·P14 반영), `dev → stg` 승급. PR: [PR #14](https://github.com/jkoogit/llok/pull/14) `dev` 머지
 - **1차 계획(핵심 수직 슬라이스) 수립 완료 (2026-12-20, S04-01 / P17)** — 이슈 #16: 1차 계획 [261220_1차계획_핵심수직슬라이스_구축.md](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md)(`030201`) 신설, 보스 인터뷰 확정(Q1-B Android+Go API `devllok.moabona.com`+PostgreSQL `llok_dev` End-to-End 관통, Q2-A 스냅샷 날짜별 `v1..vN` 불변 누적, Q3-B 사진 수집 상한 없음+페이징·압축 송수신, Q4-A Material 3 기본 스캐폴드) 반영, PRD 6·8·9·10장 현행화, 태스크 1P-01~07 Scope Lock·DoD·의존 관계 정의. 리뷰: [261220_리뷰-P17](/docs/03.개발/05.리뷰/261220_리뷰-P17_1차계획_수립.md) · PR: [PR #17](https://github.com/jkoogit/llok/pull/17) `dev` 머지(`4b17939`) → [PR #18](https://github.com/jkoogit/llok/pull/18) `dev→stg` 승급(`5f4196e`)
-- **S04-02 완료 (2026-12-20, P19)** — 이슈 #5 항목 6 `BKL-DATA-004`: UUID v7 PoC [01.UUID_v7_PoC.md](/docs/05.학습/03.실험/01.UUID_v7_PoC.md)(`050301`) 신설 — RFC 9562 생성·파싱·단조 증가·시간순 정렬·PostgreSQL `UUID`(36자/16바이트) 호환·Android Room `TEXT(36)` vs `BLOB(16)` 비교와 `1P-01` 권고안(`TEXT(36)` + 소문자 canonical), [scripts/poc_uuidv7.py](/scripts/poc_uuidv7.py)·단위 테스트 16개(전체 70개). `BKL-PLAN-001` 완료 반영. 리뷰: [261220_리뷰-P19](/docs/03.개발/05.리뷰/261220_리뷰-P19_UUIDv7_PoC_백로그정리.md) · PR: [PR #19](https://github.com/jkoogit/llok/pull/19) (Ready, CI 통과, `dev` 머지 전 보스 검토 대기)
-- **다음 단계**: 1차 계획 승인·`dev` 머지 완료 — **1차 구현 착수**(이슈 #16) — 1P-01 스키마·`goose`·UUID v7부터. 이슈 #5는 항목 ①~④·⑥(UUID v7 PoC) 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ Whisper 샘플 `BKL-INFRA-009`)
-- 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19) · [#12 [0012-DOCS] 하네스 태스크검토·인터뷰·STATUS 관리 규칙 개선](https://github.com/jkoogit/llok/issues/12) (CLOSED, 2026-12-20) · [#16 [0016-PLAN] 1차 계획 수립 — 핵심 수직 슬라이스 및 열린 질문 확정](https://github.com/jkoogit/llok/issues/16) (OPEN) · [#5 [0005-FIX] 0차 기반 구축 분석 결과 보완 사항 (하네스·문서·인프라)](https://github.com/jkoogit/llok/issues/5) (OPEN)
+- **S04-02 완료 (2026-12-20, P19)** — 이슈 #5 항목 6 `BKL-DATA-004`: UUID v7 PoC [01.UUID_v7_PoC.md](/docs/05.학습/03.실험/01.UUID_v7_PoC.md)(`050301`) 신설 — RFC 9562 생성·파싱·단조 증가·시간순 정렬·PostgreSQL `UUID`(36자/16바이트) 호환·Android Room `TEXT(36)` vs `BLOB(16)` 비교와 `1P-01` 권고안(`TEXT(36)` + 소문자 canonical), [scripts/poc_uuidv7.py](/scripts/poc_uuidv7.py)·단위 테스트 16개(전체 70개). `BKL-PLAN-001` 완료 반영. 리뷰: [261220_리뷰-P19](/docs/03.개발/05.리뷰/261220_리뷰-P19_UUIDv7_PoC_백로그정리.md) · PR: [PR #19](https://github.com/jkoogit/llok/pull/19) `dev` 머지(`064a889`)
+- **S04-03 완료 (2026-12-21, P20)** — 이슈 #16: S04 회고([261221_S04회고](/docs/03.개발/06.회고/261221_S04회고_1차계획_및_UUIDv7_PoC.md)) 작성과 `STATUS.md` 클린 정리(§2 활성 태스크 비움·§3 완료 태스크 P17·P19·P20 반영), `dev → stg` 승급. PR: [PR #20](https://github.com/jkoogit/llok/pull/20) `dev` 머지
+- **다음 단계**: 1차 구현 착수(이슈 #16) — **1P-01 스키마·`goose`·UUID v7**부터 1P-02~1P-07 순서로 진행. 이슈 #5는 항목 ①~④·⑥(UUID v7 PoC) 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ Whisper 샘플 `BKL-INFRA-009`)
+- 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19) · [#12 [0012-DOCS] 하네스 태스크검토·인터뷰·STATUS 관리 규칙 개선](https://github.com/jkoogit/llok/issues/12) (CLOSED, 2026-12-20) · [#16 [0016-PLAN] 1차 계획 수립 — 핵심 수직 슬라이스 및 열린 질문 확정](https://github.com/jkoogit/llok/issues/16) (CLOSED, 2026-12-21) · [#5 [0005-FIX] 0차 기반 구축 분석 결과 보완 사항 (하네스·문서·인프라)](https://github.com/jkoogit/llok/issues/5) (OPEN)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) (0차, 종료) · [261220_1차계획_핵심수직슬라이스_구축.md](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) (1차, 진행중)
-- 최근 작업: `task/S04-02-PKL` ([PR #19](https://github.com/jkoogit/llok/pull/19), `[0005-19]`, UUID v7 PoC 검증·1차 계획 백로그 정리 — 머지 전 보스 검토 대기) · 직전: `task/S04-01-PKL` ([PR #17](https://github.com/jkoogit/llok/pull/17), `[0016-17]`, 1차 계획 수립 — `dev` 머지 → `stg` 승급 [PR #18](https://github.com/jkoogit/llok/pull/18))
+- 최근 작업: `task/S04-03-PKL` ([PR #20](https://github.com/jkoogit/llok/pull/20), `[0016-20]`, `dev` 머지 → `stg` 승급) · 직전: `task/S04-02-PKL` ([PR #19](https://github.com/jkoogit/llok/pull/19), `[0005-19]`, `dev` 머지 `064a889`)
 - 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10; `jk-tunnel` 라우트 3개·CNAME Proxied 등록·검증 완료), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료·보스 실행 확인), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
 - 확정 결정(2026-12-20, 1차 인터뷰): **Q1-B** 1차 끝점 = Android(Kotlin/Room)+Go API(`devllok.moabona.com`, `Dockerfile`+`docker-publish.yml` Watchtower 연동)+PostgreSQL `llok_dev`(`goose`, 로컬 테스트 사용자 모드) End-to-End 관통(회원가입/로그인·RLS 사용자 격리·Drive/NAS ZIP 백업은 3차 유지) · **Q2-A**(`Q-04`) 스냅샷 날짜별 `v1, v2, v3...` 불변 누적·타임라인 최신본+이전 버전 열람 · **Q3-B**(`Q-03`) 사진 기간·개수 제한 없이 선택+페이징·압축 송수신(리사이즈·EXIF 제거·HTTP gzip/WebP) · **Q4-A** 1차 Compose Material 3 기본 스캐폴드(디자인 개편은 `BKL-DES-001`)
 - 문서 구조(2026-12-19 확정, A안): `docs/` **6대 분류**(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`) + 하위 폴더, **최대 2단계 깊이**, 모든 폴더에 `README_주제.md`. 규칙은 [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md)
@@ -34,7 +35,7 @@ updated: 2026-12-20
 
 | 태스크 | 이슈 | 브랜치 | 상태 | 관계 (선행/보류/전환 사유) | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S04-02 (P19) | [#5](https://github.com/jkoogit/llok/issues/5) | `task/S04-02-PKL` ([PR #19](https://github.com/jkoogit/llok/pull/19)) | 진행중 (PR Ready, 머지 전 검토 대기) | 이슈 #5 UUID v7 PoC, 머지 전 검토 대기 | UUID v7 PoC(`050301`)·`poc_uuidv7.py`·단위 테스트·리뷰(P19)·`BKL-PLAN-001`·`BKL-DATA-004` 완료 반영·`check_harness.py` 오류 0건·CI `harness` 통과, `dev` 머지 전 보스 검토 | 아지 (Pickle) |
+| (현재 활성 태스크 없음 — 클린 상태) | - | - | - | - | - | - |
 
 ## 3. 완료된 태스크
 
@@ -54,10 +55,12 @@ updated: 2026-12-20
 | P13 하네스 태스크검토·인터뷰·STATUS 규칙 개선 | S03-01 · 이슈 #12: `[태스크검토::SNN-NN]` 신설·전이표 확장, `#태스크시작` 인터뷰 요건 구체화, `#태스크정리` 3단계 강화·`dev` 머지 전 보스 검토, 보류/취소·`#세션정리` 클린 정리, `STATUS.md` 활성 태스크 관계 컬럼·`BKL-INFRA-007` 완료 반영 | [PR #13](https://github.com/jkoogit/llok/pull/13) `dev` 머지 (2026-12-20) | [0012-13] |
 | P14 S03 회고 작성·STATUS 클린 정리 | S03-02 · 이슈 #12: S03 회고(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·완료 태스크 P13·P14 반영), `dev → stg` 승급 | [PR #14](https://github.com/jkoogit/llok/pull/14) `dev` 머지 → `stg` 승급 (2026-12-20) | [0012-14] |
 | P17 1차 계획 수립·PRD 현행화 | S04-01 · 이슈 #16: 1차 계획(`030201`) 신설·PRD 6·8·9·10장 현행화(Q1-B·Q2-A·Q3-B·Q4-A), 1P-01~07 Scope Lock·DoD·의존 관계, 리뷰(P17)·STATUS·백로그 갱신 | [PR #17](https://github.com/jkoogit/llok/pull/17) `dev` 머지 → `stg` 승급 ([PR #18](https://github.com/jkoogit/llok/pull/18)) (2026-12-20) | [0016-17] |
+| P19 UUID v7 PoC 검증·1차 계획 백로그 정리 | S04-02 · 이슈 #5 항목 6: UUID v7 PoC(`050301`)·`poc_uuidv7.py`·단위 테스트 16개, `BKL-PLAN-001`·`BKL-DATA-004` 완료 반영, 리뷰(P19) | [PR #19](https://github.com/jkoogit/llok/pull/19) `dev` 머지 (2026-12-21) | [0005-19] |
+| P20 S04 회고 작성·STATUS 클린 정리 | S04-03 · 이슈 #16: S04 회고(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·완료 태스크 P17·P19·P20 반영), `dev → stg` 승급 | [PR #20](https://github.com/jkoogit/llok/pull/20) `dev` 머지 → `stg` 승급 (2026-12-21) | [0016-20] |
 
 ## 4. 다음 할 일 (우선순위 순)
 
-1. **1차 구현 착수** (1차 계획 승인·`dev` 머지 완료): 1P-01 스키마·`goose`·UUID v7 → 1P-02 Go API 골격·Docker/Watchtower → 1P-03 Android 골격·Room·압축 송수신 → 1P-04 수집·타임라인 관통 → 1P-05 로모 초안 → 1P-06 스냅샷 v1..vN → 1P-07 통합·실기기 검증.
+1. **1차 구현 착수** (S04 종료·이슈 #16 완료): **1P-01 스키마·`goose`·UUID v7** → 1P-02 Go API 골격·Docker/Watchtower → 1P-03 Android 골격·Room·압축 송수신 → 1P-04 수집·타임라인 관통 → 1P-05 로모 초안 → 1P-06 스냅샷 v1..vN → 1P-07 통합·실기기 검증.
 2. **이슈 #5 남은 항목(보스 실행, 2차 전)**: `jkub` 기존 `moabogo` 서비스 회귀 확인(`BKL-INFRA-008`, [서비스점검 체크리스트 5.1](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md)), Whisper 1분 한국어 샘플 전사 속도 측정(`BKL-INFRA-009`), [DB RBAC 가이드 2.5](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) 검증 쿼리.
 3. **결정 대기**: 로그인 방식(3차), Cloudflare 2FA TOTP 금고 등록 여부(선택, 다음 Cloudflare 로그인 전). 디자인 토큰 상세는 1차 기능 후 `BKL-DES-001`에서 진행.
 
@@ -106,6 +109,7 @@ updated: 2026-12-20
 - [261220_회고-S03_하네스_검토_인터뷰_규칙개선.md](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md) — S03 회고 (`Keep / Problem / Try`, 2026-12-20, 성공) · PR: [PR #13](https://github.com/jkoogit/llok/pull/13) · [PR #14](https://github.com/jkoogit/llok/pull/14)
 - [261220_리뷰-P17_1차계획_수립.md](/docs/03.개발/05.리뷰/261220_리뷰-P17_1차계획_수립.md) — S04-01 1차 계획 수립·PRD 현행화 리뷰 (2026-12-20, 1회 통과) · PR: [PR #17](https://github.com/jkoogit/llok/pull/17)
 - [261220_리뷰-P19_UUIDv7_PoC_백로그정리.md](/docs/03.개발/05.리뷰/261220_리뷰-P19_UUIDv7_PoC_백로그정리.md) — S04-02 UUID v7 PoC·1차 계획 백로그 정리 리뷰 (2026-12-20, 1회 통과) · PR: [PR #19](https://github.com/jkoogit/llok/pull/19)
+- [261221_S04회고_1차계획_및_UUIDv7_PoC.md](/docs/03.개발/06.회고/261221_S04회고_1차계획_및_UUIDv7_PoC.md) — S04 회고 (`Keep / Problem / Try`, 2026-12-21, 성공) · PR: [PR #17](https://github.com/jkoogit/llok/pull/17) · [PR #18](https://github.com/jkoogit/llok/pull/18) · [PR #19](https://github.com/jkoogit/llok/pull/19) · [PR #20](https://github.com/jkoogit/llok/pull/20)
 
 ## 8. 문서 지도
 
@@ -115,7 +119,7 @@ updated: 2026-12-20
 | 00.프로젝트 | [허브](/docs/00.프로젝트/README_주제.md) · [PRD 초안](/docs/00.프로젝트/01-prd-초안.md) |
 | 01.정책 | [허브](/docs/01.정책/README_주제.md) · [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md) · [환경별 설정·시크릿 정책](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md) · [브랜치·배포 관리정책](/docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) · [템플릿](/docs/01.정책/02.템플릿/README_주제.md) |
 | 02.설계 | [허브](/docs/02.설계/README_주제.md) · [인프라](/docs/02.설계/01.인프라/README_주제.md) · [인프라 기준값 SSOT](/docs/02.설계/01.인프라/00.인프라_기준값.md) · [아키텍처](/docs/02.설계/02.아키텍처/README_주제.md) · [기획](/docs/02.설계/03.기획/README_주제.md) · [디자인](/docs/02.설계/04.디자인/README_주제.md) · [화면](/docs/02.설계/05.화면/README_주제.md) · [프로그램](/docs/02.설계/06.프로그램/README_주제.md) · [데이터 표준정의서](/docs/02.설계/07.데이터/00.데이터표준정의서.md) |
-| 03.개발 | [허브](/docs/03.개발/README_주제.md) · [역할기반 하네스·루프 전략](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) · [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) · [구현](/docs/03.개발/03.구현/README_주제.md) · [테스트 전략·품질 게이트](/docs/03.개발/04.테스트/01-테스트전략_및_품질게이트.md) · [리뷰](/docs/03.개발/05.리뷰/README_주제.md) · [회고](/docs/03.개발/06.회고/README_주제.md) · [S03 회고](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md) · [백로그](/docs/03.개발/07.백로그/README_주제.md) |
+| 03.개발 | [허브](/docs/03.개발/README_주제.md) · [역할기반 하네스·루프 전략](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) · [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) · [구현](/docs/03.개발/03.구현/README_주제.md) · [테스트 전략·품질 게이트](/docs/03.개발/04.테스트/01-테스트전략_및_품질게이트.md) · [리뷰](/docs/03.개발/05.리뷰/README_주제.md) · [회고](/docs/03.개발/06.회고/README_주제.md) · [S04 회고](/docs/03.개발/06.회고/261221_S04회고_1차계획_및_UUIDv7_PoC.md) · [백로그](/docs/03.개발/07.백로그/README_주제.md) |
 | 04.운영 | [허브](/docs/04.운영/README_주제.md) · [점검](/docs/04.운영/01.점검/README_주제.md) · [우분투 설치 가이드](/docs/04.운영/02.매뉴얼/01.llok_우분투_DB_Whisper_설치가이드.md) ([02 DB RBAC](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) · [03 Compose](/docs/04.운영/02.매뉴얼/03.llok_우분투_Docker_Compose_구성.md) · [04 Whisper](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) · [05 점검](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md)) |
 | 05.학습 | [허브](/docs/05.학습/README_주제.md) · [참고](/docs/05.학습/01.참고/README_주제.md) · [개념](/docs/05.학습/02.개념/README_주제.md) · [실험](/docs/05.학습/03.실험/README_주제.md) · [UUID v7 PoC](/docs/05.학습/03.실험/01.UUID_v7_PoC.md) |
 
@@ -134,3 +138,4 @@ updated: 2026-12-20
 | 2026-12-20 | S03 (PKL) | P14 | 아지 (Pickle) | S03-02: S03 회고 작성(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·§3 P13·P14 반영·§7 최근 회고·§8 문서 지도 최신화), `dev → stg` 승급 | Pickle | Claude | [S03 회고](/docs/03.개발/06.회고/261220_회고-S03_하네스_검토_인터뷰_규칙개선.md) | [0012-14] |
 | 2026-12-20 | S04 (PKL) | P17 | 아지 (Pickle) | S04-01: 1차 계획(`030201`) 신설·PRD 6·8·9·10장 현행화(Q1-B·Q2-A·Q3-B·Q4-A), 활성 태스크 `S04-01` 기록(관계: 1차 계획 수립, 머지 전 검토 대기), §4 다음 할 일·§5 백로그(`BKL-PLAN-001` 진행중, `BKL-GO-001`·`BKL-AND-001` 1차 포함)·§7 리뷰·§8 문서 지도 갱신 | Pickle | Claude | [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | [0016-17] |
 | 2026-12-20 | S04 (PKL) | P19 | 아지 (Pickle) | S04-02: UUID v7 PoC(`050301`)·`poc_uuidv7.py`·단위 테스트 16개, `BKL-PLAN-001`(PR #17)·`BKL-DATA-004`(PR #19) 완료, 활성 태스크 `S04-02 (P19)`·완료 태스크 P17·S04-01 머지/승급(PR #18)·§4/§7/§8 현행화 | Pickle | Claude | [UUID v7 PoC](/docs/05.학습/03.실험/01.UUID_v7_PoC.md) | [0005-19] |
+| 2026-12-21 | S04 (PKL) | P20 | 아지 (Pickle) | S04-03: S04 회고 작성(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·§3 P19·P20 반영·§1/§4/§7/§8 현행화), `dev → stg` 승급 | Pickle | Claude | [S04 회고](/docs/03.개발/06.회고/261221_S04회고_1차계획_및_UUIDv7_PoC.md) | [0016-20] |
