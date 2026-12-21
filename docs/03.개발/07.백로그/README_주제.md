@@ -29,12 +29,12 @@ updated: 2026-12-20
 | BKL-INFRA-007 | CI 워크플로 [.github/workflows/harness.yml](/.github/workflows/harness.yml)를 Python 3(`scripts/check_harness.py`) 실행으로 전환(보스 커밋 `9098233`, 기존 `scripts/check-harness.mjs` 삭제) | P0 | 이슈 #5 · [P9 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P9_check_harness_python_전환.md) | 완료 (2026-12-20, 커밋 9098233) | 보스 |
 | BKL-INFRA-008 | `jkub` 기존 `moabogo` 서비스 포트·네트워크 회귀 확인 — [서비스점검 체크리스트 5.1](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) 실행 (이슈 #5 항목 5) | P1 | 이슈 #5 · [서비스점검 체크리스트](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md) | 대기 (보스) | 보스 |
 | BKL-INFRA-009 | Whisper `medium` 1분 한국어 샘플 전사 속도 측정 (실시간 0.5배 이내 확인, 이슈 #5 항목 6) | P1 | [Whisper STT 설치 가이드 4.1](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 대기 (보스) | 보스 |
-| BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | 진행중 (2026-12-20, [PR #17](https://github.com/jkoogit/llok/pull/17) — 머지 전 보스 검토 대기) | PM |
+| BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | **완료** (2026-12-20, PR #17) | PM |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | [PRD 9장](/docs/00.프로젝트/01-prd-초안.md) | 대기 (Q-01·Q-03·Q-04 확정, Q-02·Q-05~Q-07 남음) | 보스/PM |
 | BKL-DATA-001 | llok 도메인 ERD·테이블 정의(수집 항목·타임라인·스냅샷·STT·동기화) | P1 | [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차 1P-01 포함) | 빌더 |
 | BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | [데이터 표준 5.4](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (3차) | 빌더/PM |
 | BKL-DATA-003 | 오프라인 동기화용 메타 컬럼(`sync_state_code` 등) 상세 정의 | P2 | [데이터 표준 5.6](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차) | 빌더 |
-| BKL-DATA-004 | UUID v7 기술 검증 PoC — Go(`google/uuid`) 생성·정렬, Kotlin 생성, Android Room 호환 (이슈 #5 항목 6) | P1 | 이슈 #5 · [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차 1P-01 포함) | 빌더 |
+| BKL-DATA-004 | UUID v7 기술 검증 PoC — Go(`google/uuid`) 생성·정렬, Kotlin 생성, Android Room 호환 (이슈 #5 항목 6) | P1 | 이슈 #5 · [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) · [UUID v7 PoC](/docs/05.학습/03.실험/01.UUID_v7_PoC.md) | **완료** (2026-12-20, PR #19) | 빌더 |
 | BKL-AND-001 | Android 프로젝트 골격·Gradle 버전 카탈로그·Compose 설정 — **1차 포함**(1P-03) | P1 | 0차 논의 · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | 대기 (1차 포함, 1P-03) | 빌더 |
 | BKL-AND-002 | Android 런타임 권한·민감정보 마스킹 상세 설계 | P1 | [PRD 5.2](/docs/00.프로젝트/01-prd-초안.md) | 대기 (2차) | 빌더 |
 | BKL-AND-003 | WorkManager 업로드 제약(Wi-Fi·배터리 20%·승인 후) 구현 설계 | P1 | [PRD 5.3](/docs/00.프로젝트/01-prd-초안.md) | 대기 (2차) | 빌더 |
@@ -57,3 +57,4 @@ updated: 2026-12-20
 | 2026-12-20 | S02 (PKL) | P10 | 아지 (Pickle) | 이슈 #5 항목 ①~④ 처리 완료 반영, 남은 ⑤`moabogo` 회귀(`BKL-INFRA-008`)·⑥ UUID v7(`BKL-DATA-004`)·Whisper 샘플(`BKL-INFRA-009`) 등록, 분할 가이드·SSOT 링크 갱신 | Pickle | Claude | [00.인프라_기준값](/docs/02.설계/01.인프라/00.인프라_기준값.md) | [0005-10] |
 | 2026-12-20 | S03 (PKL) | P13 | 아지 (Pickle) | `BKL-INFRA-007`을 완료(2026-12-20, 커밋 `9098233`)로 갱신 — CI 워크플로 Python 3 전환·`check-harness.mjs` 삭제 반영 | Pickle | Claude | [S03-01 리뷰](/docs/03.개발/05.리뷰/261220_리뷰-P13_하네스_검토_인터뷰_규칙개선.md) | [0012-13] |
 | 2026-12-20 | S04 (PKL) | P17 | 아지 (Pickle) | `BKL-PLAN-001` 진행중([PR #17](https://github.com/jkoogit/llok/pull/17))·`BKL-PLAN-002` 결정 현황(Q-01·Q-03·Q-04 확정), `BKL-GO-001`·`BKL-AND-001`·`BKL-GO-002`·`BKL-DATA-001`·`BKL-DATA-004` 1차 태스크 포함(1P-01~1P-05), `BKL-DES-001` 1차 기능 후 반영 | Pickle | Claude | [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | [0016-17] |
+| 2026-12-20 | S04 (PKL) | P19 | 아지 (Pickle) | `BKL-PLAN-001` 완료(2026-12-20, PR #17)·`BKL-DATA-004` 완료(2026-12-20, PR #19) 처리, UUID v7 PoC 문서(`050301`) 출처 링크 연결 | Pickle | Claude | [UUID v7 PoC](/docs/05.학습/03.실험/01.UUID_v7_PoC.md) | [0005-19] |
