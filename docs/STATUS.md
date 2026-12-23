@@ -22,10 +22,11 @@ updated: 2026-12-23
 - **S04-02 완료 (2026-12-20, P19)** — 이슈 #5 항목 6 `BKL-DATA-004`: UUID v7 PoC [01.UUID_v7_PoC.md](/docs/05.학습/03.실험/01.UUID_v7_PoC.md)(`050301`) 신설 — RFC 9562 생성·파싱·단조 증가·시간순 정렬·PostgreSQL `UUID`(36자/16바이트) 호환·Android Room `TEXT(36)` vs `BLOB(16)` 비교와 `1P-01` 권고안(`TEXT(36)` + 소문자 canonical), [scripts/poc_uuidv7.py](/scripts/poc_uuidv7.py)·단위 테스트 16개(전체 70개). `BKL-PLAN-001` 완료 반영. 리뷰: [261220_리뷰-P19](/docs/03.개발/05.리뷰/261220_리뷰-P19_UUIDv7_PoC_백로그정리.md) · PR: [PR #19](https://github.com/jkoogit/llok/pull/19) `dev` 머지(`064a889`)
 - **S04-03 완료 (2026-12-21, P20)** — 이슈 #16: S04 회고([261221_S04회고](/docs/03.개발/06.회고/261221_S04회고_1차계획_및_UUIDv7_PoC.md)) 작성과 `STATUS.md` 클린 정리(§2 활성 태스크 비움·§3 완료 태스크 P17·P19·P20 반영), `dev → stg` 승급. PR: [PR #20](https://github.com/jkoogit/llok/pull/20) `dev` 머지
 - **S05-01 완료 (2026-12-22, P23)** — 이슈 #22: 에이전트 루프 개발 프로세서 정립 — 보스 전략 3개(해석 모드·오류 3회 정지 총 4회·모순 즉시 피드백) + 30분 턴 한도(A 셀프 체크포인트 보편 + B 워치독 OpenCode 전용) 명문화. 문서 ① [02-agent-개발정책](/docs/00.프로젝트/02-agent-개발정책.md) 재작업·문서 ② [03-agent-인프라설계](/docs/00.프로젝트/03-agent-인프라설계.md) 신설(대화 이력 스키마 `recode_ai_chat`·모니터링·메일·도구 저장소·워치독 §5), [AGENTS.md](/AGENTS.md) 작업 규칙 + [루프전략 §9.3](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) 4회 통일, 백로그 5건(`BKL-AI-002~005`·`BKL-INFRA-010`). SMTP 테스트는 DoD 제외→`BKL-INFRA-010`(보스 재시도). 리뷰: [261222_리뷰-P23 상세](/docs/03.개발/05.리뷰/261222_리뷰-P23_에이전트-개발정책-정립.md) · PR: [PR #23](https://github.com/jkoogit/llok/pull/23) `dev` 머지 → `stg` 승급
-- **다음 단계**: **계획수립 전략 검토 및 절차수립 분석**(보스 지시, 다음 세션 대상) → 1차 구현 착수(이슈 #16) — **1P-01 스키마·`goose`·UUID v7**부터 1P-02~1P-07 순서로 진행. 이슈 #5는 항목 ①~④·⑥(UUID v7 PoC) 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ Whisper 샘플 `BKL-INFRA-009`)
-- 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19) · [#12 [0012-DOCS] 하네스 태스크검토·인터뷰·STATUS 관리 규칙 개선](https://github.com/jkoogit/llok/issues/12) (CLOSED, 2026-12-20) · [#16 [0016-PLAN] 1차 계획 수립 — 핵심 수직 슬라이스 및 열린 질문 확정](https://github.com/jkoogit/llok/issues/16) (CLOSED, 2026-12-21) · [#22 [0022-PLAN] 에이전트 루프 개발 프로세서 정립](https://github.com/jkoogit/llok/issues/22) (CLOSED, 2026-12-22) · [#5 [0005-FIX] 0차 기반 구축 분석 결과 보완 사항 (하네스·문서·인프라)](https://github.com/jkoogit/llok/issues/5) (OPEN — 잔여 `BKL-INFRA-008`·`009`)
+- **S06-01 완료 (2026-12-23, P30)** — 이슈 #29: **아이디어 통합 절차(IIP) 정립** — [루프전략 §7.10](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) IIP 7단계 신설(접수→구체화→연관검토→위치판단→현행화→기준제시→보스확인, 핵심 원칙 "보스 인터뷰로 포장지를 걷어내고 실물 드러내기") + 하네스 규칙 2건(태스크시작→태스크처리 기본 전이·태스크정리+승급 일괄 처리) 명문화 + pm-plan 반영. 전 생애주기 **7대 카테고리** 도출(계획 허브 매핑 표) + **5차(출시) 회차 신설**(보스 결정 D1) + STATUS §4 "확정된 다음 작업 대상" 구조 + 디바이스 코드 `OPC`(브랜치정책). 보스 결정 D1~D7 수용. UTF-8 통일은 `BKL-INFRA-012`(S06-02) 분리. 리뷰: [261223_리뷰-P30 상세](/docs/03.개발/05.리뷰/261223_리뷰-P30_아이디어통합절차-IIP정립.md) · PR: [PR #30](https://github.com/jkoogit/llok/pull/30) `dev` 머지 → `stg` 승급
+- **다음 단계**: **1차 구현 착수**(이슈 #16) — **1P-01 스키마·`goose`·UUID v7**부터 1P-02~1P-07 순서로 진행(1차 계획 프론티어, STATUS §4 확정 대상). 이슈 #5는 항목 ①~④·⑥(UUID v7 PoC) 완료 후 **OPEN 유지**(⑤ `moabogo` 회귀 `BKL-INFRA-008` · ⑥ Whisper 샘플 `BKL-INFRA-009`)
+- 기준 이슈: [#1 [0001-PLAN] 0차 계획: AI 하네스·스킬·문서 허브 및 환경/서버 기반 구축](https://github.com/jkoogit/llok/issues/1) (CLOSED, 2026-12-19) · [#12 [0012-DOCS] 하네스 태스크검토·인터뷰·STATUS 관리 규칙 개선](https://github.com/jkoogit/llok/issues/12) (CLOSED, 2026-12-20) · [#16 [0016-PLAN] 1차 계획 수립 — 핵심 수직 슬라이스 및 열린 질문 확정](https://github.com/jkoogit/llok/issues/16) (CLOSED, 2026-12-21) · [#22 [0022-PLAN] 에이전트 루프 개발 프로세서 정립](https://github.com/jkoogit/llok/issues/22) (CLOSED, 2026-12-22) · [#29 [0029-PLAN] 계획수립 전략 검토 및 절차수립 — 아이디어 통합 절차(IIP) 정립](https://github.com/jkoogit/llok/issues/29) (CLOSED, 2026-12-23) · [#5 [0005-FIX] 0차 기반 구축 분석 결과 보완 사항 (하네스·문서·인프라)](https://github.com/jkoogit/llok/issues/5) (OPEN — 잔여 `BKL-INFRA-008`·`009`)
 - 계획 문서: [261219_0차계획_하네스_인프라_표준기반_구축.md](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) (0차, 종료) · [261220_1차계획_핵심수직슬라이스_구축.md](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) (1차, 진행중)
-- 최근 작업: `task/S05-01-LOMO` ([PR #23](https://github.com/jkoogit/llok/pull/23), `[0022-01]`, `dev` 머지 → `stg` 승급) · 직전: `task/S04-03-PKL` ([PR #20](https://github.com/jkoogit/llok/pull/20), `[0016-20]`, `dev` 머지 `c466ab7`)
+- 최근 작업: `task/S06-01-OPC` ([PR #30](https://github.com/jkoogit/llok/pull/30), `[0029-01]`, `dev` 머지 → `stg` 승급) · 직전: `task/S05-01-LOMO` ([PR #23](https://github.com/jkoogit/llok/pull/23), `[0022-01]`, `dev` 머지 → `stg` 승급)
 - 확정 결정(2026-12-19): Go 마이그레이션 도구 **`goose`**(`pressly/goose`), Docker Compose 배포(**`ghcr.io/jkoogit/llok:{dev,stg,latest}`**, `jk-dev-net`, 컨테이너 `:3000`·`PORT=3000`), Cloudflare 포트 매핑 **`devllok.moabona.com`→`38070` · `stgllok.moabona.com`→`48070` · `llok.moabona.com`→`58070`** (`moabogo` `3xxxx`/`4xxxx`/`5xxxx` +10; `jk-tunnel` 라우트 3개·CNAME Proxied 등록·검증 완료), 환경별 PostgreSQL 컨테이너 **`pdfowers-postgres-{dev,stg,prd}`** (`35432`/`45432`/`55432`, 관리자 `devdbusr`/`stgdbusr`/`prddbusr`; `app_user_<env>`/`ops_migrator_<env>`, `llok_<env>` RBAC·`db_ops` 적용 완료·보스 실행 확인), 서버 폴더 표준 **`/opt/infra/llok/{dev,stg,prd,whisper}/docker-compose.yml`**, Whisper **`llok_whisper:8000`** (`jk-dev-net` 내부 전용, 호스트 루프백 **`127.0.0.1:28070`**, 모델 **`Systran/faster-whisper-medium`**, `/health` OK, Cloudflare 미노출)
 - 확정 결정(2026-12-20, 1차 인터뷰): **Q1-B** 1차 끝점 = Android(Kotlin/Room)+Go API(`devllok.moabona.com`, `Dockerfile`+`docker-publish.yml` Watchtower 연동)+PostgreSQL `llok_dev`(`goose`, 로컬 테스트 사용자 모드) End-to-End 관통(회원가입/로그인·RLS 사용자 격리·Drive/NAS ZIP 백업은 3차 유지) · **Q2-A**(`Q-04`) 스냅샷 날짜별 `v1, v2, v3...` 불변 누적·타임라인 최신본+이전 버전 열람 · **Q3-B**(`Q-03`) 사진 기간·개수 제한 없이 선택+페이징·압축 송수신(리사이즈·EXIF 제거·HTTP gzip/WebP) · **Q4-A** 1차 Compose Material 3 기본 스캐폴드(디자인 개편은 `BKL-DES-001`)
 - 문서 구조(2026-12-19 확정, A안): `docs/` **6대 분류**(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`) + 하위 폴더, **최대 2단계 깊이**, 모든 폴더에 `README_주제.md`. 규칙은 [문서관리정책](/docs/01.정책/01.결정/01.문서관리정책.md)
@@ -36,7 +37,7 @@ updated: 2026-12-23
 
 | 태스크 | 이슈 | 브랜치 | 상태 | 관계 (선행/보류/전환 사유) | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S06-01 (P30) 계획수립 전략·IIP 정립 | [#29](https://github.com/jkoogit/llok/issues/29) | `task/S06-01-OPC` | 진행중 (PR #30 Draft) | 선행: S05 세션프롬프트 인계. IIP 7단계 + 하네스 규칙 2건 + 7대 카테고리 + 5차 신설 | IIP 루프전략§7.10+pm-plan 문서화, 하네스 규칙 2건, 허브 5차+카테고리, STATUS §4 구조, check_harness 0건 | 로모 |
+| (현재 활성 태스크 없음 — 클린 상태) | - | - | - | - | - | - |
 
 ## 3. 완료된 태스크
 
@@ -59,6 +60,7 @@ updated: 2026-12-23
 | P19 UUID v7 PoC 검증·1차 계획 백로그 정리 | S04-02 · 이슈 #5 항목 6: UUID v7 PoC(`050301`)·`poc_uuidv7.py`·단위 테스트 16개, `BKL-PLAN-001`·`BKL-DATA-004` 완료 반영, 리뷰(P19) | [PR #19](https://github.com/jkoogit/llok/pull/19) `dev` 머지 (2026-12-21) | [0005-19] |
 | P20 S04 회고 작성·STATUS 클린 정리 | S04-03 · 이슈 #16: S04 회고(`Keep / Problem / Try`·지표), `STATUS.md` 클린 정리(활성 태스크 비움·완료 태스크 P17·P19·P20 반영), `dev → stg` 승급 | [PR #20](https://github.com/jkoogit/llok/pull/20) `dev` 머지 → `stg` 승급 (2026-12-21) | [0016-20] |
 | P23 에이전트 루프 개발 프로세서 정립 | S05-01 · 이슈 #22: 보스 전략 3개+30분 턴 한도 명문화, 문서 ① `02-agent-개발정책` 재작업·문서 ② `03-agent-인프라설계` 신설(대화 이력 스키마 `recode_ai_chat`), AGENTS.md 작업 규칙+루프전략 §9.3 4회 통일, 워치독 개선(태스크시작 조건·환경별 가용성), 백로그 5건. SMTP DoD 제외→`BKL-INFRA-010`. 상세 리뷰(P23) | [PR #23](https://github.com/jkoogit/llok/pull/23) `dev` 머지 → `stg` 승급 (2026-12-22) | [0022-01] |
+| P30 아이디어 통합 절차(IIP) 정립 | S06-01 · 이슈 #29: 루프전략 §7.10 IIP 7단계 신설(접수→구체화→연관검토→위치판단→현행화→기준제시→보스확인) + 하네스 규칙 2건(태스크처리 기본 전이·정리+승급 일괄) 명문화 + pm-plan 반영, 전 생애주기 7대 카테고리 도출·5차(출시) 회차 신설(D1), STATUS §4 "확정된 다음 작업 대상" 구조, 디바이스 코드 `OPC`. 보스 결정 D1~D7 수용. UTF-8 통일은 `BKL-INFRA-012`(S06-02) 분리. 상세 리뷰(P30) | [PR #30](https://github.com/jkoogit/llok/pull/30) `dev` 머지 → `stg` 승급 (2026-12-23) | [0029-01] |
 
 ## 4. 다음 할 일 (우선순위 순)
 
@@ -66,7 +68,7 @@ updated: 2026-12-23
 
 | 항목 | 내용 |
 | --- | --- |
-| **현재 태스크** | S06-01 (P30, 이슈 #29) — 계획수립 전략 검토·절차수립(IIP), [PR #30](https://github.com/jkoogit/llok/pull/30) 진행중 |
+| **현재 태스크** | S06-01 (P30, 이슈 #29) — **완료** (`dev` 머지 → `stg` 승급 처리 중) |
 | **다음 태스크** | **1P-01 스키마·`goose`·UUID v7** (1차 구현 착수) |
 | **선정 근거** | 1차 계획 프론티어(의존 없음·선행 태스크) — IIP ④위치 판단 |
 | **확정 시점** | 2026-12-23 (S06-01) |
@@ -74,11 +76,12 @@ updated: 2026-12-23
 
 ### 다음 할 일 목록
 
-1. **S06-01 잔여**: IIP 문서화 + 허브 갱신 + STATUS 갱신 + 리뷰(이 태스크, PR #30) → 보스 검토 후 `dev` 머지 → 승급
+1. **S06-01 (완료)**: IIP 문서화 + 허브 갱신 + STATUS 갱신 + 상세 리뷰 완료 — 보스 승인 후 `dev` 머지 → `stg` 승급(일괄 처리)
 2. **1차 구현 착수**: **1P-01 스키마·`goose`·UUID v7** → 1P-02 Go API 골격·Docker/Watchtower → 1P-03 Android 골격·Room·압축 송수신 → 1P-04 수집·타임라인 관통 → 1P-05 로모 초안 → 1P-06 스냅샷 v1..vN → 1P-07 통합·실기기 검증(성능 기준 포함, D6)
 3. **2차 계획 수립**: 1차 중반(D4 결정) — 수집 확장 & STT, `BKL-DES-001`(UX/UI) 2차 선행(D2)
 4. **이슈 #5 남은 항목(보스 실행, 2차 전)**: `jkub` 기존 `moabogo` 서비스 회귀 확인(`BKL-INFRA-008`, [서비스점검 체크리스트 5.1](/docs/04.운영/02.매뉴얼/05.llok_우분투_서비스점검_체크리스트.md)), Whisper 1분 한국어 샘플 전사 속도 측정(`BKL-INFRA-009`), [DB RBAC 가이드 2.5](/docs/04.운영/02.매뉴얼/02.llok_우분투_DB_RBAC_설치가이드.md) 검증 쿼리.
 5. **결정 대기**: 로그인 방식(3차), Cloudflare 2FA TOTP 금고 등록 여부(선택, 다음 Cloudflare 로그인 전). 디자인 토큰 상세는 1차 기능 후 `BKL-DES-001`에서 진행.
+6. **S06-02 예정**: `BKL-INFRA-012` UTF-8 인코딩 통일(툴체인) — 보스 결정 B안(2026-12-23).
 
 ## 5. 백로그 요약
 
@@ -165,3 +168,4 @@ updated: 2026-12-23
 | 2026-12-22 | S05 (LOMO) | - | 로모 | **세션종료후 약식반영(예외)** 하네스화 — 문서작업만·기능수정 금지, 약식 PR 머지·승급 (브랜치정책 §5·루프전략 §7.8·AGENTS.md), `dev` 커밋 → `stg` 승급 | 로모 | Qwen4-35B-A3B | [S05 회고](/docs/03.개발/06.회고/261222_회고-S05_에이전트-루프-개발프로세서-정립.md) | [0022-01] |
 | 2026-12-22 | S05 (LOMO) | - | 로모 | `#세션프롬프트`: 다음 세션 대상 = **계획수립 전략 검토·절차수립 분석** (STATUS §4·§1 인계), 회고 한자 혼입 2건 정정(自检→자체 점검·수정리→사후 수정), `dev` 커밋 → `stg` 승급 | 로모 | Qwen4-35B-A3B | [S05 회고](/docs/03.개발/06.회고/261222_회고-S05_에이전트-루프-개발프로세서-정립.md) | [0022-01] |
 | 2026-12-23 | S06 (OPC) | P30 | 로모 | S06-01: **아이디어 통합 절차(IIP) 정립** — 루프전략 §7.10 신설 + pm-plan 반영, 하네스 규칙 2건(태스크시작→태스크처리 기본·정리+승급 일괄), 전 생애주기 7대 카테고리 매핑(계획 허브), 5차(출시) 회차 신설(D1), STATUS §4 '확정된 다음 작업 대상' 구조, 디바이스 코드 `OPC`(브랜치정책) | 로모 | Qwen4-35B-A3B | [이슈 #29](https://github.com/jkoogit/llok/issues/29) · [루프전략 §7.10](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) | [0029-01] |
+| 2026-12-23 | S06 (OPC) | P30 | 로모 | S06-01 `#태스크정리`+승급 일괄: 상세 리뷰(작업결과 소개+검토내용 링크 재구성)·`BKL-INFRA-012` 등록, STATUS 클린 정리(§1 완료·§2 활성 비움·§3 P30 반영·§4 다음 대상), PR #30 `dev` 머지 → `stg` 승급 | 로모 | Qwen4-35B-A3B | [P30 상세 리뷰](/docs/03.개발/05.리뷰/261223_리뷰-P30_아이디어통합절차-IIP정립.md) | [0029-01] |
