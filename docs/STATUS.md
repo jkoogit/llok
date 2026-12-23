@@ -40,7 +40,7 @@ updated: 2026-12-23
 
 | 태스크 | 이슈 | 브랜치 | 상태 | 관계 (선행/보류/전환 사유) | 완료조건(DoD) 요약 | 담당 |
 | --- | --- | --- | --- | --- | --- | --- |
-| S08-01 (P43) 1P-00 저장소 부트스트랩 | [#42](https://github.com/jkoogit/llok/issues/42) | `task/S08-01-OPC` | 진행중 — 태스크시작 인터뷰(Q1·Q2 Scope 확정 대기) | 선행: S07 세션정리 · 후속: 1P-01(스키마·goose) | ① `server/` Go 모듈 골격 신설(범위 인터뷰 확정 후) ② `go build`·`go vet` 통과 ③ check_harness 오류 0건 | 로모 |
+| S08-01 (P43) 1P-00 저장소 부트스트랩 | [#42](https://github.com/jkoogit/llok/issues/42) | `task/S08-01-OPC` | 진행중 — 태스크처리(`server/` 골격 신설 완료, 태스크정리 대기) | 선행: S07 세션정리 · 후속: 1P-01(스키마·goose) | ① `server/` Go 모듈 골격 신설(Q1=A·Q2=A) ② `go build`·`go vet`·`go list` exit 0 ③ check_harness 오류 0건 | 로모 |
 
 ## 3. 완료된 태스크
 

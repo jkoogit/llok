@@ -61,7 +61,8 @@ bin/
 /vendor/
 coverage.out
 coverage.html
-llok-api
+# 빌드 산출물(저장소 루트 실행파일)만 무시 — 소스 디렉토리 server/cmd/llok-api/ 와 구분
+/llok-api
 
 # --- Docker ---
 docker-compose.override.yml
