@@ -1,0 +1,15 @@
+# 실록셀록(llok) .gitattributes — LF 정규화 (UTF-8 통일 툴체인, BKL-INFRA-012)
+#
+# 목적: Windows(cp949·autocrlf) 환경에서 줄바꿈이 CRLF로 뒤섞이는 것을 막고
+#       저장소 전체를 LF로 통일한다. 인덱스는 이미 LF이며, 체크아웃도 LF로 강제한다.
+#
+# - text=auto : 텍스트 파일만 줄바꿈 정규화(바이너리는 건드리지 않음).
+# - eol=lf    : 인덱스·워킹트리 모두 LF(체크아웃 시 CRLF 변환 없음).
+* text=auto eol=lf
+
+# 명시적 보정(선택): 스크립트·워크플로·문서는 항상 LF
+*.py   text eol=lf
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.md   text eol=lf
