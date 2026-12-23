@@ -48,7 +48,9 @@ class FixtureTestCase(unittest.TestCase):
     def write(self, rel, content):
         path = os.path.join(self.root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
+        # newline="" — Windows 텍스트 모드 줄바꿈 변환(\n→\r\n)을 막아
+        # CRLF 테스트 픽스처가 손상되지 않게 한다(BKL-INFRA-012).
+        with open(path, "w", encoding="utf-8", newline="") as handle:
             handle.write(content)
         return path
 
@@ -111,10 +113,16 @@ class TestValidRepository(FixtureTestCase):
 
     def test_subprocess_exit_codes(self):
         script = os.path.join(SCRIPT_DIR, "check_harness.py")
+        # UTF-8 통일(BKL-INFRA-012): Windows cp949 툴체인에서 이모지(🔎✅❌)
+        # 디코드·인코딩 실패를 근본 해결한다. 자식 프로세스 출력과 부모 디코드를
+        # 모두 UTF-8로 강제한다(PYTHONIOENCODING 상속 + encoding="utf-8").
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         ok = subprocess.run(
             [sys.executable, script, "--root", self.root],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            env=env,
         )
         self.assertEqual(ok.returncode, 0)
         self.assertIn("✅ 통과: 오류 0건", ok.stdout)
@@ -124,6 +132,8 @@ class TestValidRepository(FixtureTestCase):
             [sys.executable, script, "--root", self.root],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            env=env,
         )
         self.assertEqual(fail.returncode, 1)
         self.assertIn("❌ 오류", fail.stderr)
