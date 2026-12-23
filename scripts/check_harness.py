@@ -550,6 +550,11 @@ def parse_args(argv=None):
 
 
 def main(argv=None):
+    # UTF-8 통일(BKL-INFRA-012): Windows(cp949) 파이프·리다이렉트에서 이모지
+    # (🔎✅❌) 출력 시 UnicodeEncodeError 크래시를 근본 해결…
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     args = parse_args(argv)
     root = args.root if args.root else DEFAULT_ROOT
     checked_files, extra_files, errors = run_checks(
