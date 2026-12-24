@@ -13,6 +13,18 @@
 
 `docs/`는 6대 분류(`00.프로젝트`, `01.정책`, `02.설계`, `03.개발`, `04.운영`, `05.학습`)로 나뉘며, 모든 폴더에 `README_주제.md`가 있습니다. 전체 지도는 [docs/STATUS.md](docs/STATUS.md) 8장을 봅니다.
 
+## 저장소 구조
+
+| 경로 | 내용 | 상태 |
+| --- | --- | --- |
+| `server/` | Go 모듈(`go.mod`). `cmd/llok-api`(API 서버)·`cmd/llok-migrate`(goose 마이그레이션)·`internal/`(config·httpapi·store·lomo·id)·`migrations/` | 골격 신설(1P-00) — 구현은 1P-01·02에서 채움 |
+| `android/` | Android Kotlin 프로젝트(Gradle·Compose Material 3·Room) | 미신설(1P-03) |
+| `deploy/` | `docker-publish.yml` 초안(보스 GitHub 웹 등록용) | 미신설(1P-02) |
+| `docs/` | 설계·계획·구현·테스트·리뷰·회고 문서 | 완료 |
+| `scripts/` | 문서 검사기(`check_harness.py`)·단위 테스트 | 완료 |
+
+> `server/` 골격은 1P-00(저장소 부트스트랩)에서 만들었으며, 각 패키지의 `doc.go` 주석에 채우는 태스크를 명시했습니다. 전체 구조·채우는 순서는 [1차 계획 §1.3](docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md)과 [개념 문서](docs/05.학습/02.개념/01.저장소_부트스트랩과_Go_모듈.md)를 봅니다.
+
 ## 시작하기
 
 1. 세션을 시작할 때는 [docs/STATUS.md](docs/STATUS.md)를 먼저 읽습니다.
