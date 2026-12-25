@@ -1,7 +1,7 @@
 ---
 status: draft
 title: 백로그 주제 허브
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 
 # 07.백로그 — 주제 허브
@@ -48,12 +48,12 @@ updated: 2026-12-23
 | BKL-AI-003 | 에이전트 루프 개발 프로세서 자동화 범위 확정(수동 하네스 vs 자동 파이프라인) | P2 | [에이전트 인프라 설계 §6](/docs/00.프로젝트/03-agent-인프라설계.md) (미해결 Q5) | 대기 | 보스/PM |
 | BKL-AI-004 | `agent` 스키마 모니터링 테이블 설계(서버모니터: 시간대별 리소스·작업 / 작업모니터: 시작·종료·소요시간·소비토큰·작업결과) | P1 | [에이전트 인프라 설계 §1.5·§2](/docs/00.프로젝트/03-agent-인프라설계.md) (미해결 Q6) | 대기 | 빌더 |
 | BKL-AI-005 | 대화 이력 턴 인디게이터·스크롤 점프 기능(md-viewer 턴 내비게이션) | P2 | [에이전트 인프라 설계 §1.4](/docs/00.프로젝트/03-agent-인프라설계.md) | 대기 (보스 취소→후속 재검토) | 로모/빌더 |
-| BKL-INFRA-010 | Gmail SMTP 앱 비밀번호 유효성 확인·재발급(2SV 활성화 확인) — S05-01 발송 테스트 `LOGIN_DISCONNECTED` 원인 | P1 | [이슈 #22](https://github.com/jkoogit/llok/issues/22) | 대기 (보스) | 보스 |
+| BKL-INFRA-010 | Gmail SMTP 앱 비밀번호 유효성 확인·재발급(2SV 활성화 확인) — S05-01 발송 테스트 `LOGIN_DISCONNECTED` 원인 | P1 | [이슈 #22](https://github.com/jkoogit/llok/issues/22) | **완료** (2026-12-25, 발송 테스트 성공 — 발신 `hmjo2022@gmail.com`, 보스 확인) | 보스 |
 | BKL-AI-006 | 30분 워치독(방식 B) 재검증·도입 여부 결정 — S05-01 오발동(고정 시작시간) 후 태스크시작 동적 기록으로 개선했으나 미재검증. 방식 A(셀프 체크포인트)로 충분한지 판단 | P2 | [S05 회고 §2.5](/docs/03.개발/06.회고/261222_회고-S05_에이전트-루프-개발프로세서-정립.md) · [에이전트 인프라 설계 §5](/docs/00.프로젝트/03-agent-인프라설계.md) | 대기 (보스 판단) | 보스/로모 |
 | BKL-INFRA-011 | `check_harness` 또는 별도 lint에 **CJK(중국어) 혼입 검사** 추가 — 한글 문서에 한자 표기(自检·侧 등) 침입 방지(S05-01에서 리뷰 중 발견·수정) | P2 | [S05 회고 §2.6](/docs/03.개발/06.회고/261222_회고-S05_에이전트-루프-개발프로세서-정립.md) | 대기 | 로모/빌더 |
 | BKL-INFRA-012 | **UTF-8 인코딩 통일(툴체인)** — 파일은 이미 UTF-8(70/70 검증), Windows cp949 툴체인 문제. ①`test_check_harness.py` `subprocess.run`에 `encoding="utf-8"` + 자식 `PYTHONIOENCODING=utf-8` 강제 ②테스트 헬퍼 `write`에 `newline=""`(CRLF 변환 방지) ③`.gitattributes` 신설(`* text=auto eol=lf`) ④**근본 원인**: `check_harness.py` `main()` stdout/stderr UTF-8 reconfigure(이모지 cp949 크래시 해결) ⑤(선택) `PYTHONUTF8=1` 가이드는 근본 해결로 생략. Windows 로컬 단위테스트 70/70 통과 + check_harness 오류 0건. 보스 결정 B안(2026-12-23): 별도 태스크로 분리 → S07-01 수행 | P2 | [P30 리뷰 §4](/docs/03.개발/05.리뷰/261223_리뷰-P30_아이디어통합절차-IIP정립.md) · [이슈 #34](https://github.com/jkoogit/llok/issues/34) | **완료** (2026-12-23, [PR #35](https://github.com/jkoogit/llok/pull/35)) | 로모/빌더 |
 | BKL-INFRA-013 | **base=`dev` 자동 검증 CI 게이트** — `task/*` PR의 base가 `dev`인지 CI에서 강제 검사(선택 강화). 현행은 에이전트 의무 검증([루프전략 §7.12](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) 조항 2)으로 충분, CI 게이트는 이중 방어 | P2 | [P51 리뷰 후속](/docs/03.개발/05.리뷰/261224_리뷰-P51_base_dev_강제_조항_명문화.md) · [이슈 #50](https://github.com/jkoogit/llok/issues/50) | 대기 | 로모/빌더 |
-| BKL-INFRA-014 | **메일 트리거 메커니즘** — 이메일 수신/발송으로 에이전트 작업 트리거·알림. `BKL-INFRA-010`(Gmail SMTP 앱 비밀번호·2SV, 보스 실행) 선행 필요. 다음 세션 태스크 후보(보스 지시 2026-12-25) | P1 | [이슈 #22](https://github.com/jkoogit/llok/issues/22)(`BKL-INFRA-010` 출처) · [에이전트 인프라 설계](/docs/00.프로젝트/03-agent-인프라설계.md) | 대기 (`BKL-INFRA-010` 선행) | 보스/로모 |
+| BKL-INFRA-014 | **메일 트리거 메커니즘** — 이메일 수신/발송으로 에이전트 작업 트리거·알림. `BKL-INFRA-010`(Gmail SMTP 앱 비밀번호·2SV, 보스 실행) 선행 필요. 다음 세션 태스크 후보(보스 지시 2026-12-25) | P1 | [이슈 #22](https://github.com/jkoogit/llok/issues/22)(`BKL-INFRA-010` 출처) · [에이전트 인프라 설계](/docs/00.프로젝트/03-agent-인프라설계.md) | **진행중** (S09-03, `BKL-INFRA-010` 선행 충족 — 일일보고 PoC 설계+구현) | 보스/로모 |
 | BKL-GO-003 | **`server/go.mod` 제안 버전 적용** — `go 1.27`→`1.27.0`(전체 semver) 교정 + `toolchain go1.27.5` 옵션. 1P-01 의존성 추가 시 보스 승인 후 적용(학습 문서 `050203` 제안 기반) | P2 | [050203 개념 문서](/docs/05.학습/02.개념/03.Go_모듈_버전_사례조사.md) · [이슈 #55](https://github.com/jkoogit/llok/issues/55) | 대기 (1P-01 적용) | 빌더 |
 
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
@@ -75,3 +75,4 @@ updated: 2026-12-23
 | 2026-12-23 | S07 (OPC) | P35 | 로모 | `BKL-INFRA-012` 완료 반영 — 단위테스트 UTF-8·CRLF 수정 + `.gitattributes` LF 정규화 + `check_harness.py` UTF-8 reconfigure(근본), Windows 단위테스트 70/70 + check_harness 오류 0건 | 로모 | Qwen4-35B-A3B | [이슈 #34](https://github.com/jkoogit/llok/issues/34) · [PR #35](https://github.com/jkoogit/llok/pull/35) | [0034-01] |
 | 2026-12-25 | S08 (OPC) | P51 | 로모 | `BKL-INFRA-013`(base=`dev` 자동 검증 CI 게이트)·`BKL-INFRA-014`(메일 트리거 메커니즘, `BKL-INFRA-010` 선행) 등록 — S08-03 후속 + 다음 세션 태스크 후보 | 로모 | Qwen4-35B-A3B | [P51 리뷰](/docs/03.개발/05.리뷰/261224_리뷰-P51_base_dev_강제_조항_명문화.md) · [이슈 #50](https://github.com/jkoogit/llok/issues/50) | [0050-03] |
 | 2026-12-25 | S09 (OPC) | P55 | 로모 | `BKL-GO-003`(`server/go.mod` 제안 버전 적용 — `1.27.0` 교정+toolchain 옵션, 1P-01 적용) 등록 — S09-01 학습 문서 `050203` 제안 기반 | 로모 | Qwen4-35B-A3B | [050203 개념 문서](/docs/05.학습/02.개념/03.Go_모듈_버전_사례조사.md) · [이슈 #55](https://github.com/jkoogit/llok/issues/55) | [0055-01] |
+| 2026-12-26 | S09 (OPC) | P61 | 로모 | `BKL-INFRA-010` 완료(2026-12-25 발송 테스트 성공 — 발신 `hmjo2022@gmail.com`, 보스 확인)·`BKL-INFRA-014` 진행중(S09-03, 선행 충족) 갱신 | 로모 | Qwen4-35B-A3B | [이슈 #61](https://github.com/jkoogit/llok/issues/61) · [에이전트 인프라 설계](/docs/00.프로젝트/03-agent-인프라설계.md) | [0061-03] |

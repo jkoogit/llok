@@ -2,7 +2,7 @@
 status: draft
 title: 에이전트 인프라 설계
 doc_id: "000003"
-updated: 2026-12-22
+updated: 2026-12-26
 ---
 
 # 에이전트 인프라 설계 (Agent Infrastructure Design)
@@ -103,11 +103,11 @@ updated: 2026-12-22
 
 ### 3.1 SMTP·시크릿 관리
 
-- **발신**: Gmail SMTP, 앱 비밀번호 사용. **계정 `jkoogit@gmail.com`**(보스 확정).
+- **발신**: Gmail SMTP, 앱 비밀번호 사용. **계정 `hmjo2022@gmail.com`**(보스 확정 2026-12-25 — 기존 `jkoogit@gmail.com`은 구버전, 발송 테스트 성공으로 현행 계정 확정).
 - **시크릿 저장소**: 비밀값은 **저장소 밖**에 둔다. 로컬 환경 파일(예: `D:\dev\workspace\ai\aienv\.env`, 인라인 코드 표기·링크 금지) 또는 서비스별 `docker.yml`(dev/stg/prd).
 - **시스템 속성 관리 전략**(보스 확정): 로컬 `/.env` · 서비스(dev/stg/prd) `docker.yml`.
 - **금지선**: 앱 비밀번호·SMTP 자격증명을 저장소·문서·이슈·PR에 남기지 않는다([시크릿 정책](/docs/01.정책/01.결정/02.환경별_설정_및_시크릿관리정책.md)).
-- **발송 테스트**: S05-01 태스크처리에서 1회 수행(수신 `jkoogit@gmail.com`, 성공/실패만 보고).
+- **발송 테스트**: S05-01에서 1차 시도(`LOGIN_DISCONNECTED` 실패) → `BKL-INFRA-010`(앱 비밀번호·2SV) 완료 후 **2026-12-25 발송 테스트 성공**(보스 확인, 성공/실패만 보고).
 
 ### 3.2 jkub SSH 자동화 연동
 
