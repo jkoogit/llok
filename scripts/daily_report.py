@@ -174,6 +174,11 @@ def build_report(date_str: str, status_head: str) -> str:
 
 
 def main(argv: Optional[list] = None) -> int:
+    # UTF-8 통일(BKL-INFRA-012 패턴): Windows(cp949) 파이프·리다이렉트에서
+    # 한국어·대시(—) 출력 시 UnicodeEncodeError 크래시를 근본 해결.
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
         description="일일보고 생성+SMTP 발송 (시크릿은 외부 .env에서만)."
     )

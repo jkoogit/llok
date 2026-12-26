@@ -37,6 +37,9 @@ from typing import Dict, Optional
 
 REQUIRED_KEYS = ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD")
 
+# .env 키 별칭 — 외부 .env가 `SMTP_PASS`를 쓰는 경우 `SMTP_PASSWORD`로 매핑한다.
+_KEY_ALIASES = {"SMTP_PASS": "SMTP_PASSWORD"}
+
 
 def load_env(path: str) -> Dict[str, str]:
     """`.env` 파일을 파싱해 dict로 반환한다.
@@ -64,7 +67,11 @@ def load_env(path: str) -> Dict[str, str]:
             # 따옴표 제거 (큰따옴표/작은따옴표)
             if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
                 value = value[1:-1]
+            # 별칭 매핑 (예: SMTP_PASS → SMTP_PASSWORD) — 원본 키는 그대로 유지.
+            canonical = _KEY_ALIASES.get(key, key)
             env[key] = value
+            if canonical != key and not env.get(canonical):
+                env[canonical] = value
     missing = [k for k in REQUIRED_KEYS if not env.get(k)]
     if missing:
         raise KeyError(f".env 에 필수 SMTP 키가 없습니다: {', '.join(missing)}")
@@ -135,6 +142,11 @@ def send_mail(
 
 
 def main(argv: Optional[list] = None) -> int:
+    # UTF-8 통일(BKL-INFRA-012 패턴): Windows(cp949) 파이프·리다이렉트에서
+    # 한국어 출력 시 UnicodeEncodeError 크래시를 근본 해결.
+    for _stream in (sys.stdout, sys.stderr):
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
         description="Gmail SMTP 메일 발송 유틸 (시크릿은 외부 .env에서만)."
     )
