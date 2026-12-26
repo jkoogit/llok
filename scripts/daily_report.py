@@ -24,7 +24,9 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html as html_mod
 import os
+import re
 import subprocess
 import sys
 from typing import List, Optional
@@ -34,6 +36,111 @@ from send_mail import load_env, resolve_env_file, send_mail
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATUS_PATH = os.path.join(REPO_DIR, "docs", "STATUS.md")
+
+
+# ------------------------------------------------------------------ #
+# markdown → HTML 변환 (표준 라이브러리 전용 — markdown 패키지 미사용)   #
+# ------------------------------------------------------------------ #
+
+
+def _inline(text: str) -> str:
+    """인라인 markdown 변환: [text](url) 링크·**bold**·`code`.
+
+    입력은 이미 HTML 이스케이프된 문자열이어야 한다(호출부에서 escape).
+    """
+    # 링크 [text](url) — escape 후에도 [ ] ( ) 는 그대로라 매칭된다.
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+    # 볼드 **text**
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    # 인라인 코드 `text`
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    return text
+
+
+def md_to_html(md: str) -> str:
+    """최소 markdown→HTML 변환기(표준 라이브러리 전용).
+
+    지원: `#`/`##`/`###` 제목·`>` 인용·`-` 목록·``` 코드 블록·`---` 수평선·
+    인라인(링크·볼드·코드). 줄 단위 구조를 원본에서 감지한 뒤 본문을
+    HTML 이스케이프하고 인라인 변환을 적용한다(XSS·깨짐 방지).
+    """
+    out: List[str] = []
+    in_list = False
+    in_code = False
+    for line in md.split("\n"):
+        stripped = line.strip()
+        # 코드 블록 토글(```)
+        if stripped.startswith("```"):
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            if in_code:
+                out.append("</code></pre>")
+                in_code = False
+            else:
+                out.append("<pre><code>")
+                in_code = True
+            continue
+        if in_code:
+            out.append(html_mod.escape(line, quote=False))
+            continue
+        # 목록 종료 감지
+        if in_list and not stripped.startswith("- "):
+            out.append("</ul>")
+            in_list = False
+        # 수평선
+        if stripped == "---":
+            out.append("<hr>")
+            continue
+        # 제목 (#, ##, ###)
+        m = re.match(r"^(#{1,6})\s+(.*)$", stripped)
+        if m:
+            level = len(m.group(1))
+            content = _inline(html_mod.escape(m.group(2), quote=False))
+            out.append(f"<h{level}>{content}</h{level}>")
+            continue
+        # 인용 (>)
+        if stripped.startswith("> "):
+            content = _inline(html_mod.escape(stripped[2:], quote=False))
+            out.append(f"<blockquote>{content}</blockquote>")
+            continue
+        # 목록 (-)
+        if stripped.startswith("- "):
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            content = _inline(html_mod.escape(stripped[2:], quote=False))
+            out.append(f"<li>{content}</li>")
+            continue
+        # 빈 줄
+        if not stripped:
+            out.append("")
+            continue
+        # 단락
+        content = _inline(html_mod.escape(stripped, quote=False))
+        out.append(f"<p>{content}</p>")
+    if in_list:
+        out.append("</ul>")
+    if in_code:
+        out.append("</code></pre>")
+    return "\n".join(out)
+
+
+def wrap_html(body_html: str, title: str) -> str:
+    """본문 HTML을 메일용 전체 HTML 문서로 감싼다(인라인 스타일 — 가독성)."""
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>{html_mod.escape(title, quote=False)}</title>
+</head>
+<body style="font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1a1a1a;line-height:1.6;">
+{body_html}
+<hr style="border:none;border-top:1px solid #e0e0e0;margin:24px 0;">
+<p style="color:#888;font-size:12px;">실록셀록(llok) 일일보고 자동 발송 — 발신 hmjo2022@gmail.com</p>
+</body>
+</html>
+"""
 
 
 # ------------------------------------------------------------------ #
@@ -193,6 +300,7 @@ def main(argv: Optional[list] = None) -> int:
         help="보고서 생성만(발송 안 함) — 시크릿 불필요",
     )
     parser.add_argument("--output", help="보고서를 이 파일로 저장(선택)")
+    parser.add_argument("--html-output", help="HTML 보고서를 이 파일로 저장(선택)")
     parser.add_argument("--to", help="수신인(기본: SMTP_TO)")
     args = parser.parse_args(argv)
 
@@ -203,23 +311,30 @@ def main(argv: Optional[list] = None) -> int:
         yesterday = dt.date.today() - dt.timedelta(days=1)
         date_str = yesterday.isoformat()
 
-    # 보고서 생성
+    # 보고서 생성 (markdown) + HTML 변환
     status_head = collect_status_head()
     report = build_report(date_str, status_head)
+    title = f"실록셀록(llok) 일일보고 — {date_str}"
+    html_body = wrap_html(md_to_html(report), title)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
             fh.write(report)
         print(f"[daily_report] 보고서 저장: {args.output}")
 
+    if args.html_output:
+        with open(args.html_output, "w", encoding="utf-8") as fh:
+            fh.write(html_body)
+        print(f"[daily_report] HTML 보고서 저장: {args.html_output}")
+
     if args.dry_run:
-        print("[daily_report] dry-run — 발송 생략. 보고서 미리보기:")
+        print("[daily_report] dry-run — 발송 생략. 보고서 미리보기(markdown):")
         print("-" * 60)
         print(report)
         print("-" * 60)
         return 0
 
-    # 발송 (시크릿은 외부 .env에서만)
+    # 발송 (시크릿은 외부 .env에서만) — multipart/alternative(plain+html)
     try:
         env = load_env(resolve_env_file(args.env_file))
         send_mail(
@@ -227,6 +342,7 @@ def main(argv: Optional[list] = None) -> int:
             subject=f"[실록셀록] 일일보고 {date_str}",
             body=report,
             to_addr=args.to,
+            html=html_body,
         )
     except Exception as exc:  # noqa: BLE001 — 성공/실패만 보고(비밀값 미출력)
         print(f"[daily_report] 발송 실패: {type(exc).__name__}", file=sys.stderr)

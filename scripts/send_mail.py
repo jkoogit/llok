@@ -27,6 +27,7 @@ import os
 import smtplib
 import ssl
 import sys
+from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr, formatdate
 from typing import Dict, Optional
@@ -98,8 +99,13 @@ def send_mail(
     subject: str,
     body: str,
     to_addr: Optional[str] = None,
+    html: Optional[str] = None,
 ) -> bool:
     """SMTP로 메일을 발송한다. 성공 True / 실패 시 예외.
+
+    `html`을 지정하면 `multipart/alternative`(text/plain + text/html)로
+    발송한다 — HTML 메일 클라이언트에는 html, 미지원 클라이언트에는 plain
+    본문이 표시된다(호환성 극대화). `html`이 없으면 text/plain 단일 발송.
 
     자격증명은 출력하지 않는다(성공/실패만 보고 — 금지선).
     """
@@ -113,7 +119,13 @@ def send_mail(
     if not recipient:
         raise ValueError("수신인(--to 또는 SMTP_TO)이 필요합니다.")
 
-    msg = MIMEText(body, "plain", "utf-8")
+    if html:
+        # multipart/alternative: plain(fallback) + html(주 본문)
+        msg = MIMEMultipart("alternative")
+        msg.attach(MIMEText(body, "plain", "utf-8"))
+        msg.attach(MIMEText(html, "html", "utf-8"))
+    else:
+        msg = MIMEText(body, "plain", "utf-8")
     msg["Subject"] = subject
     msg["From"] = from_addr
     msg["To"] = recipient
@@ -154,6 +166,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--subject", required=True, help="메일 제목")
     parser.add_argument("--body", help="메일 본문(문자열)")
     parser.add_argument("--body-file", help="메일 본문 파일(경로)")
+    parser.add_argument("--html-file", help="HTML 본문 파일(경로) — 지정 시 multipart/alternative(plain+html)")
     parser.add_argument("--to", help="수신인(기본: SMTP_TO)")
     args = parser.parse_args(argv)
 
@@ -166,9 +179,14 @@ def main(argv: Optional[list] = None) -> int:
     else:
         body = args.body
 
+    html = None
+    if args.html_file:
+        with open(args.html_file, encoding="utf-8") as fh:
+            html = fh.read()
+
     try:
         env = load_env(resolve_env_file(args.env_file))
-        send_mail(env, args.subject, body, args.to)
+        send_mail(env, args.subject, body, args.to, html=html)
     except Exception as exc:  # noqa: BLE001
         print(f"[send_mail] 실패: {exc}", file=sys.stderr)
         return 1
