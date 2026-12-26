@@ -188,13 +188,19 @@ def collect_git_log(date_str: str) -> List[str]:
     return lines
 
 
-def collect_status_head(max_lines: int = 40) -> str:
-    """STATUS.md(SSOT) 앞부분을 읽는다 — 완료 태스크·다음 단계 요약."""
+def collect_status_head(max_lines: int = 0) -> str:
+    """STATUS.md(SSOT)를 읽는다 — 기본 전문(max_lines=0).
+
+    요약('다음 단계' 라인)·의사결정 추출(§4)은 본문 어디에나 있으므로
+    기본값은 전문 읽기다. `max_lines>0`이면 앞부분만 반환(하위 호환).
+    """
     if not os.path.isfile(STATUS_PATH):
         return "(STATUS.md를 찾을 수 없음)"
     with open(STATUS_PATH, encoding="utf-8") as fh:
         lines = fh.readlines()
-    return "".join(lines[:max_lines]).rstrip()
+    if max_lines > 0:
+        lines = lines[:max_lines]
+    return "".join(lines).rstrip()
 
 
 def collect_open_issues(limit: int = 10) -> List[str]:
@@ -233,10 +239,84 @@ def collect_open_issues(limit: int = 10) -> List[str]:
 # ------------------------------------------------------------------ #
 
 
+def _clean_md(text: str) -> str:
+    """마크다운 장식을 제거해 평문으로 만든다(요약·결정 추출용)."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)  # 링크 → 텍스트
+    text = re.sub(r"`([^`]+)`", r"\1", text)  # 인라인 코드
+    text = text.replace("**", "").replace("*", "")  # 볼드
+    return text.strip()
+
+
+def extract_next_step(status_text: str) -> str:
+    """STATUS.md에서 '다음 단계' 라인의 내용을 추출한다(라벨 제외)."""
+    for line in status_text.split("\n"):
+        if "다음 단계" in line and line.strip().startswith("-"):
+            cleaned = _clean_md(line.strip().lstrip("-").strip())
+            cleaned = re.sub(r"^다음 단계:\s*", "", cleaned)
+            return cleaned
+    return ""
+
+
+def extract_decisions(status_text: str, limit: int = 5) -> List[str]:
+    """STATUS.md에서 의사결정 대기 항목을 추출한다.
+
+    키워드: '보스 선택 대기'·'결정 대기'·'보스 확인 필요'·'의사결정 필요'.
+    불릿(-)·번호 목록(1.)·테이블 행(|) 모두 스캔한다.
+    """
+    keywords = ("보스 선택 대기", "결정 대기", "보스 확인 필요", "의사결정 필요")
+    decisions: List[str] = []
+    for line in status_text.split("\n"):
+        if not any(kw in line for kw in keywords):
+            continue
+        cleaned = _clean_md(line.strip())
+        # 목록 마커 제거
+        cleaned = re.sub(r"^[-*]\s*", "", cleaned)
+        cleaned = re.sub(r"^\d+\.\s*", "", cleaned)
+        # 테이블 행이면 마지막 의미 셀(상태)만 추출
+        if "|" in cleaned:
+            cells = [c.strip() for c in cleaned.split("|") if c.strip()]
+            cleaned = cells[-1] if cells else cleaned
+        cleaned = cleaned.strip()
+        if cleaned and 8 < len(cleaned) < 300 and cleaned not in decisions:
+            decisions.append(cleaned)
+        if len(decisions) >= limit:
+            break
+    return decisions
+
+
+def group_commits(commits: List[str]) -> List[str]:
+    """커밋을 태스크 태그([NNNN-NN])별로 그룹화해 가독성 높인다."""
+    groups: dict = {}
+    order: List[str] = []
+    for line in commits:
+        # 형식: "- `hash` subject (author, date)"
+        m = re.search(r"\[(\d{4}-\d{2})\]", line)
+        tag = m.group(1) if m else "기타"
+        if tag not in groups:
+            groups[tag] = []
+            order.append(tag)
+        # 해시·저자·날짜 장식 제거, subject만 유지
+        subject = re.sub(r"^- `([0-9a-f]+)` ", "", line)
+        subject = re.sub(r" \([^)]*\)$", "", subject)
+        groups[tag].append(subject)
+    out: List[str] = []
+    for tag in order:
+        out.append(f"- **[{tag}]** ({len(groups[tag])}건)")
+        for subj in groups[tag]:
+            out.append(f"  - {subj}")
+    return out
+
+
 def build_report(date_str: str, status_head: str) -> str:
-    """일일보고 markdown을 조립한다(계획·수행·이슈·백로그·회고 + 링크)."""
+    """일일보고 markdown을 조립한다 — 구조적 요약 포맷.
+
+    섹션: ① 요약(한눈에) ② 작업내용(태스크별 커밋) ③ 이슈(열린 이슈)
+    ④ 의사결정필요(STATUS에서 추출) ⑤ 링크.
+    """
     commits = collect_git_log(date_str)
     issues = collect_open_issues()
+    next_step = extract_next_step(status_head)
+    decisions = extract_decisions(status_head)
 
     lines: List[str] = []
     lines.append(f"# 실록셀록(llok) 일일보고 — {date_str}")
@@ -244,20 +324,25 @@ def build_report(date_str: str, status_head: str) -> str:
     lines.append(f"> 생성: {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} (KST)")
     lines.append("")
 
-    lines.append("## 수행 (전날 커밋)")
+    # ① 요약
+    lines.append("## 요약")
+    lines.append("")
+    lines.append(f"- **전날 커밋**: {len(commits)}건 · **열린 이슈**: {len(issues)}건")
+    if next_step:
+        lines.append(f"- **다음 단계**: {next_step}")
+    lines.append("")
+
+    # ② 작업내용
+    lines.append("## 작업내용")
     lines.append("")
     if commits:
-        lines.extend(commits)
+        lines.extend(group_commits(commits))
     else:
         lines.append("- (전날 커밋 없음)")
     lines.append("")
 
-    lines.append("## 현황 (STATUS.md 요약)")
-    lines.append("")
-    lines.append(status_head)
-    lines.append("")
-
-    lines.append("## 열린 이슈")
+    # ③ 이슈
+    lines.append("## 이슈")
     lines.append("")
     if issues:
         lines.extend(issues)
@@ -265,6 +350,17 @@ def build_report(date_str: str, status_head: str) -> str:
         lines.append("- (열린 이슈 없음 — 또는 `gh` 사용 불가)")
     lines.append("")
 
+    # ④ 의사결정필요
+    lines.append("## 의사결정필요")
+    lines.append("")
+    if decisions:
+        for d in decisions:
+            lines.append(f"- {d}")
+    else:
+        lines.append("- ( STATUS에서 추출된 결정 대기 항목 없음 — 에이전트 보충 필요)")
+    lines.append("")
+
+    # ⑤ 링크
     lines.append("## 링크")
     lines.append("")
     lines.append("- 저장소: https://github.com/jkoogit/llok")
