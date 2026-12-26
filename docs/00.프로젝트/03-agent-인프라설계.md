@@ -145,8 +145,9 @@ updated: 2026-12-26
 #### 3.3.4 일일보고 (소스·작성·발송)
 
 - **소스**(선조치건): 저장소 자동 수집 — ①전날 `git log`(커밋 요약) ②`docs/STATUS.md`(완료·다음 단계) ③이슈/PR 상태(`gh`). 보스 제공 시 병행.
-- **작성**: 에이전트가 일일보고 markdown 작성(계획·수행·이슈·백로그·회고 + 링크).
-- **발송**: `scripts/send_mail.py`(SMTP·자격증명 외부 `.env` 로드) — `scripts/daily_report.py`가 작성+발송 실행.
+- **작성**: 에이전트가 일일보고 markdown 작성. **양식은 [일일보고 메일 양식 표준](/docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md) 고정**(H2 타이틀·H3 6섹션·H4 항목·테이블·GitHub 링크) — 에이전트 레벨 표준, 프로젝트 무관 재사용.
+- **구현 분리**: **양식 렌더러**(`render_report`·범용) + **데이터 수집기**(`collect_report_data`·프로젝트별) 분리 — `scripts/daily_report.py`(llok). 다른 프로젝트는 수집기만 교체.
+- **발송**: `scripts/send_mail.py`(SMTP·자격증명 외부 `.env` 로드·`multipart/alternative` plain+html) — `scripts/daily_report.py`가 작성+발송 실행.
 
 #### 3.3.5 시크릿 (금지선 준수)
 

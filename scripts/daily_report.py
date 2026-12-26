@@ -527,27 +527,59 @@ def commits_table(commits: List[str]) -> List[str]:
     return rows
 
 
-def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) -> str:
-    """일일보고 markdown을 조립한다 — H2 타이틀 + H3 섹션 + H4 항목 계층.
+def collect_report_data(date_str: str, status_head: str) -> dict:
+    """보고서 데이터 수집 — 프로젝트별 수집기(현재 구현: llok).
 
-    H2: 메일 타이틀. H3: 6개 섹션(요약·이슈 및 브랜치·작업내용·
-    하네스작업오류보고·작업문서·보스의사결정및작업요청). H4: 항목.
-    `*`: 항목설명. 각 항목은 GitHub 문서 링크(dev/작업브랜치)를 단다.
+    git log·STATUS·이슈·문서·브랜치 등을 수집해 구조화 dict로 반환한다.
+    **양식 렌더러(`render_report`)와 분리** — 다른 프로젝트는 이 수집기만
+    프로젝트 맞게 교체하고 `render_report`는 그대로 재사용한다.
+
+    양식 표준: [docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md](/docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md)
     """
-    commits = collect_git_log(date_str)
-    issues = collect_open_issues()
-    next_step = extract_next_step(status_head)
-    decisions = extract_decisions(status_head)
-    error_reports = collect_error_reports()
-    agent_status = collect_agent_status(status_head)
-    work_docs = collect_work_docs()
-    branches = collect_branches()
+    return {
+        "date_str": date_str,
+        "commits": collect_git_log(date_str),
+        "issues": collect_open_issues(),
+        "next_step": extract_next_step(status_head),
+        "decisions": extract_decisions(status_head),
+        "error_reports": collect_error_reports(),
+        "agent_status": collect_agent_status(status_head),
+        "work_docs": collect_work_docs(),
+        "branches": collect_branches(),
+    }
+
+
+def render_report(
+    data: dict,
+    branch: str = DEFAULT_BRANCH,
+    project_title: str = "실록셀록(llok)",
+) -> str:
+    """보고서 렌더러 — **범용 양식**(H2/H3/H4 + 테이블 + 링크). 데이터 수집과 분리.
+
+    양식 표준: [docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md](/docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md)
+
+    구조화 데이터(dict)를 받아 표준 양식대로 markdown을 조립한다. 프로젝트
+    무관 재사용 가능 — `collect_report_data()`가 준 dict만 맞으면 된다.
+
+    - H2: 메일 타이틀(`project_title` + 날짜).
+    - H3: 6개 섹션(요약·이슈 및 브랜치·작업내용·하네스작업오류보고·작업문서·보스의사결정및작업요청).
+    - H4: 항목. `*`: 항목설명. 작업내용은 테이블(태그·해시·제목).
+    """
+    commits = data["commits"]
+    issues = data["issues"]
+    next_step = data["next_step"]
+    decisions = data["decisions"]
+    error_reports = data["error_reports"]
+    agent_status = data["agent_status"]
+    work_docs = data["work_docs"]
+    branches = data["branches"]
+    date_str = data["date_str"]
 
     status_link = gh_url("docs/STATUS.md", branch)
     lines: List[str] = []
 
     # H2 — 메일 타이틀
-    lines.append(f"## 실록셀록(llok) 일일보고 — {date_str}")
+    lines.append(f"## {project_title} 일일보고 — {date_str}")
     lines.append("")
     lines.append(
         f"> 생성: {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} (KST) · "
@@ -654,6 +686,16 @@ def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) 
     lines.append("")
 
     return "\n".join(lines)
+
+
+def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) -> str:
+    """일일보고 markdown 조립 — 수집(`collect_report_data`) + 렌더(`render_report`).
+
+    하위 호환 래퍼. 양식 표준:
+    [docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md](/docs/03.개발/01.AI/03-일일보고_메일_양식_표준.md)
+    """
+    data = collect_report_data(date_str, status_head)
+    return render_report(data, branch)
 
 
 # ------------------------------------------------------------------ #
