@@ -113,6 +113,49 @@ def collect_agent_status(status_text: str) -> List[str]:
     return items[:6]
 
 
+def collect_work_docs(limit: int = 8) -> List[tuple]:
+    """작업 문서(리뷰·회고)를 최신순으로 수집한다.
+
+    `docs/03.개발/05.리뷰/`·`docs/03.개발/06.회고/`의 `.md`(README 제외).
+    반환: [(상대경로, 파일명)] — 파일명 날짜(YYMMDD) 내림차순.
+    """
+    docs: List[tuple] = []
+    for sub in ("05.리뷰", "06.회고"):
+        d = os.path.join(REPO_DIR, "docs", "03.개발", sub)
+        if not os.path.isdir(d):
+            continue
+        for name in os.listdir(d):
+            if not name.endswith(".md") or name == "README_주제.md":
+                continue
+            docs.append((repo_relpath(os.path.join(d, name)), name))
+    docs.sort(key=lambda t: t[1], reverse=True)
+    return docs[:limit]
+
+
+def collect_branches() -> List[str]:
+    """주요 브랜치 목록을 수집한다(dev·stg·main + 현재 작업브랜치)."""
+    branches: List[str] = []
+    try:
+        result = subprocess.run(
+            ["git", "-C", REPO_DIR, "branch", "-a", "--format=%(refname:short)"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if result.returncode == 0:
+            for line in result.stdout.splitlines():
+                b = line.strip().lstrip("* ")
+                # 주요 브랜치 + task/* 작업브랜치만
+                if b in ("dev", "stg", "main") or b.startswith("task/") or b.startswith("origin/task/"):
+                    if b not in branches:
+                        branches.append(b)
+    except Exception:  # noqa: BLE001 — 수집 실패는 생략
+        pass
+    return branches[:8]
+
+
 # ------------------------------------------------------------------ #
 # markdown → HTML 변환 (표준 라이브러리 전용 — markdown 패키지 미사용)   #
 # ------------------------------------------------------------------ #
@@ -132,17 +175,62 @@ def _inline(text: str) -> str:
     return text
 
 
+def _is_table_sep(cells: List[str]) -> bool:
+    """테이블 구분 행(`| --- | --- |`) 판별 — 모든 셀이 `:-` 패턴."""
+    non_empty = [c for c in cells if c]
+    return bool(non_empty) and all(re.match(r"^:?-+:?$", c) for c in non_empty)
+
+
+def _split_row(row: str) -> List[str]:
+    """테이블 행에서 셀 분리(좌우 `|` 제거·`|` 기준 split)."""
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def render_table(rows: List[str]) -> str:
+    """마크다운 테이블 행들을 HTML `<table>`로 변환(인라인 스타일).
+
+    첫 행이 헤더(두 번째 행이 구분 행 `---`인 경우)로 렌더링된다.
+    """
+    parsed = [_split_row(r) for r in rows]
+    if not parsed:
+        return ""
+    th = 'style="border:1px solid #ddd;padding:6px 10px;background:#f0f0f0;text-align:left;"'
+    td = 'style="border:1px solid #ddd;padding:6px 10px;"'
+    out: List[str] = ['<table style="border-collapse:collapse;width:100%;margin:8px 0;font-size:14px;">']
+    start = 0
+    if len(parsed) >= 2 and _is_table_sep(parsed[1]):
+        out.append("<thead><tr>")
+        for c in parsed[0]:
+            out.append(f"<th {th}>{_inline(html_mod.escape(c, quote=False))}</th>")
+        out.append("</tr></thead><tbody>")
+        start = 2
+    else:
+        out.append("<tbody>")
+    for row in parsed[start:]:
+        out.append("<tr>")
+        for c in row:
+            out.append(f"<td {td}>{_inline(html_mod.escape(c, quote=False))}</td>")
+        out.append("</tr>")
+    out.append("</tbody></table>")
+    return "\n".join(out)
+
+
 def md_to_html(md: str) -> str:
     """최소 markdown→HTML 변환기(표준 라이브러리 전용).
 
-    지원: `#`/`##`/`###` 제목·`>` 인용·`-` 목록·``` 코드 블록·`---` 수평선·
-    인라인(링크·볼드·코드). 줄 단위 구조를 원본에서 감지한 뒤 본문을
-    HTML 이스케이프하고 인라인 변환을 적용한다(XSS·깨짐 방지).
+    지원: `#`~`######` 제목(H1~H6)·`>` 인용·`-` 목록·``` 코드 블록·
+    `---` 수평선·**테이블**(`| a | b |`)+인라인(링크·볼드·코드).
+    줄 단위 구조를 원본에서 감지한 뒤 본문을 HTML 이스케이프하고
+    인라인 변환을 적용한다(XSS·깨짐 방지).
     """
+    lines = md.split("\n")
     out: List[str] = []
     in_list = False
     in_code = False
-    for line in md.split("\n"):
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
         stripped = line.strip()
         # 코드 블록 토글(```)
         if stripped.startswith("```"):
@@ -155,9 +243,22 @@ def md_to_html(md: str) -> str:
             else:
                 out.append("<pre><code>")
                 in_code = True
+            i += 1
             continue
         if in_code:
             out.append(html_mod.escape(line, quote=False))
+            i += 1
+            continue
+        # 테이블 감지(`|`로 시작하는 연속 행 블록)
+        if stripped.startswith("|"):
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            table_rows: List[str] = []
+            while i < n and lines[i].strip().startswith("|"):
+                table_rows.append(lines[i].strip())
+                i += 1
+            out.append(render_table(table_rows))
             continue
         # 목록 종료 감지
         if in_list and not stripped.startswith("- "):
@@ -166,18 +267,21 @@ def md_to_html(md: str) -> str:
         # 수평선
         if stripped == "---":
             out.append("<hr>")
+            i += 1
             continue
-        # 제목 (#, ##, ###)
+        # 제목 (#, ##, ###, ####, #####, ######)
         m = re.match(r"^(#{1,6})\s+(.*)$", stripped)
         if m:
             level = len(m.group(1))
             content = _inline(html_mod.escape(m.group(2), quote=False))
             out.append(f"<h{level}>{content}</h{level}>")
+            i += 1
             continue
         # 인용 (>)
         if stripped.startswith("> "):
             content = _inline(html_mod.escape(stripped[2:], quote=False))
             out.append(f"<blockquote>{content}</blockquote>")
+            i += 1
             continue
         # 목록 (-)
         if stripped.startswith("- "):
@@ -186,14 +290,17 @@ def md_to_html(md: str) -> str:
                 in_list = True
             content = _inline(html_mod.escape(stripped[2:], quote=False))
             out.append(f"<li>{content}</li>")
+            i += 1
             continue
         # 빈 줄
         if not stripped:
             out.append("")
+            i += 1
             continue
         # 단락
         content = _inline(html_mod.escape(stripped, quote=False))
         out.append(f"<p>{content}</p>")
+        i += 1
     if in_list:
         out.append("</ul>")
     if in_code:
@@ -364,8 +471,16 @@ def gh_issue_url(number) -> str:
     return f"https://github.com/{REPO_SLUG}/issues/{number}"
 
 
+def gh_tree_url(branch: str) -> str:
+    """GitHub 브랜치 트리 링크를 생성한다(URL 인코딩)."""
+    return f"https://github.com/{REPO_SLUG}/tree/{quote(branch, safe='/')}"
+
+
 def group_commits(commits: List[str]) -> List[str]:
-    """커밋을 태스크 태그([NNNN-NN])별로 그룹화하고 GitHub 커밋 링크를 단다."""
+    """커밋을 태스크 태그([NNNN-NN])별로 그룹화 — H4 항목 + `*` 설명 구조.
+
+    반환: 마크다운 라인 목록(`#### [태그] (N건)` + 빈 줄 + `- [해시](링크) 제목`).
+    """
     groups: dict = {}
     order: List[str] = []
     for line in commits:
@@ -385,17 +500,39 @@ def group_commits(commits: List[str]) -> List[str]:
         groups[tag].append((h, subject, commit_url))
     out: List[str] = []
     for tag in order:
-        out.append(f"- **[{tag}]** ({len(groups[tag])}건)")
+        out.append(f"#### [{tag}] ({len(groups[tag])}건)")
+        out.append("")
         for h, subj, url in groups[tag]:
-            out.append(f"  - [`{h}`]({url}) {subj}")
+            out.append(f"- [`{h}`]({url}) {subj}")
+        out.append("")
     return out
 
 
-def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) -> str:
-    """일일보고 markdown을 조립한다 — 6섹션 구조적 요약 포맷.
+def commits_table(commits: List[str]) -> List[str]:
+    """커밋을 마크다운 테이블(태그·해시·제목)로 변환 — 가독성 높은 작업내용.
 
-    섹션: ① 작업요약 ② 작업내용 ③ 오류현황 ④ 에이전트현황 ⑤ 에이전트이슈
-    ⑥ 보스요청작업 + 링크. 각 항목은 GitHub 문서 링크(dev/작업브랜치)를 단다.
+    제목 내 `|`는 테이블 깨짐 방지를 위해 `·`로 치환한다.
+    """
+    rows: List[str] = ["| 태그 | 해시 | 제목 |", "| --- | --- | --- |"]
+    for line in commits:
+        m_hash = re.match(r"^- `([0-9a-f]+)` (.*)$", line)
+        if not m_hash:
+            continue
+        h, rest = m_hash.group(1), m_hash.group(2)
+        m_tag = re.search(r"\[(\d{4}-\d{2})\]", rest)
+        tag = m_tag.group(1) if m_tag else "기타"
+        subject = re.sub(r" \([^)]*\)$", "", rest).replace("|", "·")
+        url = f"https://github.com/{REPO_SLUG}/commit/{h}"
+        rows.append(f"| {tag} | [`{h}`]({url}) | {subject} |")
+    return rows
+
+
+def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) -> str:
+    """일일보고 markdown을 조립한다 — H2 타이틀 + H3 섹션 + H4 항목 계층.
+
+    H2: 메일 타이틀. H3: 6개 섹션(요약·이슈 및 브랜치·작업내용·
+    하네스작업오류보고·작업문서·보스의사결정및작업요청). H4: 항목.
+    `*`: 항목설명. 각 항목은 GitHub 문서 링크(dev/작업브랜치)를 단다.
     """
     commits = collect_git_log(date_str)
     issues = collect_open_issues()
@@ -403,10 +540,14 @@ def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) 
     decisions = extract_decisions(status_head)
     error_reports = collect_error_reports()
     agent_status = collect_agent_status(status_head)
+    work_docs = collect_work_docs()
+    branches = collect_branches()
 
     status_link = gh_url("docs/STATUS.md", branch)
     lines: List[str] = []
-    lines.append(f"# 실록셀록(llok) 일일보고 — {date_str}")
+
+    # H2 — 메일 타이틀
+    lines.append(f"## 실록셀록(llok) 일일보고 — {date_str}")
     lines.append("")
     lines.append(
         f"> 생성: {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} (KST) · "
@@ -414,53 +555,30 @@ def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) 
     )
     lines.append("")
 
-    # ① 작업요약
-    lines.append("## 작업요약")
+    # ① 요약 (H3)
+    lines.append("### 요약")
+    lines.append("")
+    lines.append("#### 개요")
     lines.append("")
     lines.append(
-        f"- **전날 커밋**: {len(commits)}건 · **에이전트 이슈**: {len(issues)}건 · "
-        f"**오류보고**: {len(error_reports)}건"
+        f"- 전날 커밋: {len(commits)}건 · 에이전트 이슈: {len(issues)}건 · "
+        f"오류보고: {len(error_reports)}건"
     )
     if next_step:
-        lines.append(f"- **다음 단계**: {next_step}")
-    lines.append(f"- **현황 상세**: [STATUS.md]({status_link})")
-    lines.append("")
-
-    # ② 작업내용
-    lines.append("## 작업내용")
-    lines.append("")
-    if commits:
-        lines.extend(group_commits(commits))
-    else:
-        lines.append("- (전날 커밋 없음)")
-    lines.append("")
-
-    # ③ 오류현황
-    lines.append("## 오류현황")
-    lines.append("")
-    if error_reports:
-        for rel, name in error_reports:
-            lines.append(f"- [{name}]({gh_url(rel, branch)})")
-    else:
-        lines.append("- (오류보고 문서 없음)")
-    lines.append(
-        f"- [오류보고 허브]({gh_url('docs/04.운영/99.오류보고/README_주제.md', branch)})"
-    )
-    lines.append("")
-
-    # ④ 에이전트현황
-    lines.append("## 에이전트현황")
+        lines.append(f"- 다음 단계: {next_step}")
+    lines.append(f"- 현황 상세: [STATUS.md]({status_link})")
     lines.append("")
     if agent_status:
+        lines.append("#### 에이전트 현황")
+        lines.append("")
         for s in agent_status:
             lines.append(f"- {s}")
-    else:
-        lines.append("- (활성 태스크 없음 — 클린 상태)")
-    lines.append(f"- [현황(SSOT)]({status_link})")
-    lines.append("")
+        lines.append("")
 
-    # ⑤ 에이전트이슈
-    lines.append("## 에이전트이슈")
+    # ② 이슈 및 브랜치(링크) (H3)
+    lines.append("### 이슈 및 브랜치(링크)")
+    lines.append("")
+    lines.append("#### 이슈")
     lines.append("")
     if issues:
         for line in issues:
@@ -473,25 +591,66 @@ def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) 
     else:
         lines.append("- (열린 이슈 없음 — 또는 `gh` 사용 불가)")
     lines.append("")
+    lines.append("#### 브랜치")
+    lines.append("")
+    if branches:
+        for b in branches:
+            lines.append(f"- [{b}]({gh_tree_url(b)})")
+    else:
+        lines.append("- (브랜치 정보 없음)")
+    lines.append("")
 
-    # ⑥ 보스요청작업
-    lines.append("## 보스요청작업")
+    # ③ 작업내용 (H3) — 테이블(태그·해시·제목)
+    lines.append("### 작업내용")
+    lines.append("")
+    if commits:
+        lines.extend(commits_table(commits))
+        lines.append("")
+    else:
+        lines.append("- (전날 커밋 없음)")
+        lines.append("")
+
+    # ④ 하네스작업오류보고 (H3)
+    lines.append("### 하네스작업오류보고")
+    lines.append("")
+    lines.append("#### 오류보고 문서")
+    lines.append("")
+    if error_reports:
+        for rel, name in error_reports:
+            lines.append(f"- [{name}]({gh_url(rel, branch)})")
+    else:
+        lines.append("- (오류보고 문서 없음)")
+    lines.append("")
+    lines.append("#### 허브")
+    lines.append("")
+    lines.append(
+        f"- [오류보고 허브]({gh_url('docs/04.운영/99.오류보고/README_주제.md', branch)})"
+    )
+    lines.append("")
+
+    # ⑤ 작업문서(문서) (H3)
+    lines.append("### 작업문서(문서)")
+    lines.append("")
+    if work_docs:
+        lines.append("#### 리뷰·회고 문서")
+        lines.append("")
+        for rel, name in work_docs:
+            lines.append(f"- [{name}]({gh_url(rel, branch)})")
+        lines.append("")
+    else:
+        lines.append("- (작업 문서 없음)")
+        lines.append("")
+
+    # ⑥ 보스의사결정및작업요청 (H3)
+    lines.append("### 보스의사결정및작업요청")
+    lines.append("")
+    lines.append("#### 결정 대기·보스 요청")
     lines.append("")
     if decisions:
         for d in decisions:
             lines.append(f"- {d}")
     else:
         lines.append("- (결정 대기 항목 없음)")
-    lines.append("")
-
-    # 링크
-    lines.append("## 링크")
-    lines.append("")
-    lines.append(f"- 저장소: https://github.com/{REPO_SLUG}")
-    lines.append(f"- 현황(SSOT): [STATUS.md]({status_link})")
-    lines.append(
-        f"- 백로그: [README]({gh_url('docs/03.개발/07.백로그/README_주제.md', branch)})"
-    )
     lines.append("")
 
     return "\n".join(lines)
