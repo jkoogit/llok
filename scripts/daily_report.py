@@ -30,12 +30,87 @@ import re
 import subprocess
 import sys
 from typing import List, Optional
+from urllib.parse import quote
 
 # send_mail은 같은 디렉토리(scripts/)에 있다 — 스크립트로 실행하면 자동 로드된다.
 from send_mail import load_env, resolve_env_file, send_mail
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATUS_PATH = os.path.join(REPO_DIR, "docs", "STATUS.md")
+ERROR_REPORT_DIR = os.path.join(REPO_DIR, "docs", "04.운영", "99.오류보고")
+
+# GitHub 문서 링크 — 저장소 슬러그·기본 브랜치(dev). `--branch`로 작업브랜치 지정 가능.
+REPO_SLUG = "jkoogit/llok"
+DEFAULT_BRANCH = "dev"
+
+
+def gh_url(path: str, branch: str = DEFAULT_BRANCH) -> str:
+    """저장소 내 문서의 GitHub blob 링크를 생성한다.
+
+    예: `gh_url("docs/STATUS.md")` →
+    `https://github.com/jkoogit/llok/blob/dev/docs/STATUS.md`
+
+    한글 파일명·작업브랜치(`task/S09-03-OPC`)의 `/` 호환을 위해
+    branch·path를 URL 인코딩한다(`/` 구분자는 보존).
+    """
+    path = path.lstrip("/").replace("\\", "/")
+    encoded_branch = quote(branch, safe="/")
+    encoded_path = quote(path, safe="/")
+    return f"https://github.com/{REPO_SLUG}/blob/{encoded_branch}/{encoded_path}"
+
+
+def repo_relpath(abs_path: str) -> str:
+    """절대 경로를 저장소 상대 경로(슬래시)로 변환한다."""
+    rel = os.path.relpath(abs_path, REPO_DIR).replace("\\", "/")
+    return rel
+
+
+def collect_error_reports(limit: int = 8) -> List[tuple]:
+    """오류보고 문서(`docs/04.운영/99.오류보고/*.md`)를 최신순으로 수집한다.
+
+    반환: [(상대경로, 파일명)] — README_주제.md는 제외.
+    """
+    if not os.path.isdir(ERROR_REPORT_DIR):
+        return []
+    reports = []
+    for name in os.listdir(ERROR_REPORT_DIR):
+        if not name.endswith(".md") or name == "README_주제.md":
+            continue
+        abs_path = os.path.join(ERROR_REPORT_DIR, name)
+        reports.append((repo_relpath(abs_path), name))
+    # 파일명 앞 날짜(YYMMDD) 내림차순 = 최신순
+    reports.sort(key=lambda t: t[1], reverse=True)
+    return reports[:limit]
+
+
+def collect_agent_status(status_text: str) -> List[str]:
+    """STATUS.md에서 에이전트 현황 라인을 추출한다(활성 태스크·진행중).
+
+    '활성 태스크' 섹션의 표 행과 '진행중' 키워드 라인을 수집한다.
+    """
+    items: List[str] = []
+    in_active = False
+    for line in status_text.split("\n"):
+        stripped = line.strip()
+        # '활성 태스크' 섹션 감지
+        if stripped.startswith("## ") and "활성 태스크" in stripped:
+            in_active = True
+            continue
+        if in_active and stripped.startswith("## "):
+            in_active = False
+        if in_active and stripped.startswith("|") and "진행중" in stripped:
+            cells = [c.strip() for c in stripped.split("|") if c.strip()]
+            if len(cells) >= 2:
+                # 태스크명 + 상태
+                items.append(f"{cells[0]} — {cells[3] if len(cells) > 3 else cells[-1]}")
+    # '진행중' 키워드 라인(활성 섹션 외) 보충
+    if not items:
+        for line in status_text.split("\n"):
+            if "진행중" in line and line.strip().startswith("-"):
+                cleaned = _clean_md(line.strip().lstrip("-").strip())
+                if cleaned and 10 < len(cleaned) < 200:
+                    items.append(cleaned)
+    return items[:6]
 
 
 # ------------------------------------------------------------------ #
@@ -284,52 +359,71 @@ def extract_decisions(status_text: str, limit: int = 5) -> List[str]:
     return decisions
 
 
+def gh_issue_url(number) -> str:
+    """GitHub 이슈 링크를 생성한다."""
+    return f"https://github.com/{REPO_SLUG}/issues/{number}"
+
+
 def group_commits(commits: List[str]) -> List[str]:
-    """커밋을 태스크 태그([NNNN-NN])별로 그룹화해 가독성 높인다."""
+    """커밋을 태스크 태그([NNNN-NN])별로 그룹화하고 GitHub 커밋 링크를 단다."""
     groups: dict = {}
     order: List[str] = []
     for line in commits:
         # 형식: "- `hash` subject (author, date)"
-        m = re.search(r"\[(\d{4}-\d{2})\]", line)
-        tag = m.group(1) if m else "기타"
+        m_hash = re.match(r"^- `([0-9a-f]+)` (.*)$", line)
+        if not m_hash:
+            continue
+        h, rest = m_hash.group(1), m_hash.group(2)
+        m_tag = re.search(r"\[(\d{4}-\d{2})\]", rest)
+        tag = m_tag.group(1) if m_tag else "기타"
         if tag not in groups:
             groups[tag] = []
             order.append(tag)
-        # 해시·저자·날짜 장식 제거, subject만 유지
-        subject = re.sub(r"^- `([0-9a-f]+)` ", "", line)
-        subject = re.sub(r" \([^)]*\)$", "", subject)
-        groups[tag].append(subject)
+        # 저자·날짜 장식 제거, subject만 유지
+        subject = re.sub(r" \([^)]*\)$", "", rest)
+        commit_url = f"https://github.com/{REPO_SLUG}/commit/{h}"
+        groups[tag].append((h, subject, commit_url))
     out: List[str] = []
     for tag in order:
         out.append(f"- **[{tag}]** ({len(groups[tag])}건)")
-        for subj in groups[tag]:
-            out.append(f"  - {subj}")
+        for h, subj, url in groups[tag]:
+            out.append(f"  - [`{h}`]({url}) {subj}")
     return out
 
 
-def build_report(date_str: str, status_head: str) -> str:
-    """일일보고 markdown을 조립한다 — 구조적 요약 포맷.
+def build_report(date_str: str, status_head: str, branch: str = DEFAULT_BRANCH) -> str:
+    """일일보고 markdown을 조립한다 — 6섹션 구조적 요약 포맷.
 
-    섹션: ① 요약(한눈에) ② 작업내용(태스크별 커밋) ③ 이슈(열린 이슈)
-    ④ 의사결정필요(STATUS에서 추출) ⑤ 링크.
+    섹션: ① 작업요약 ② 작업내용 ③ 오류현황 ④ 에이전트현황 ⑤ 에이전트이슈
+    ⑥ 보스요청작업 + 링크. 각 항목은 GitHub 문서 링크(dev/작업브랜치)를 단다.
     """
     commits = collect_git_log(date_str)
     issues = collect_open_issues()
     next_step = extract_next_step(status_head)
     decisions = extract_decisions(status_head)
+    error_reports = collect_error_reports()
+    agent_status = collect_agent_status(status_head)
 
+    status_link = gh_url("docs/STATUS.md", branch)
     lines: List[str] = []
     lines.append(f"# 실록셀록(llok) 일일보고 — {date_str}")
     lines.append("")
-    lines.append(f"> 생성: {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} (KST)")
+    lines.append(
+        f"> 생성: {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} (KST) · "
+        f"[현황(SSOT)]({status_link})"
+    )
     lines.append("")
 
-    # ① 요약
-    lines.append("## 요약")
+    # ① 작업요약
+    lines.append("## 작업요약")
     lines.append("")
-    lines.append(f"- **전날 커밋**: {len(commits)}건 · **열린 이슈**: {len(issues)}건")
+    lines.append(
+        f"- **전날 커밋**: {len(commits)}건 · **에이전트 이슈**: {len(issues)}건 · "
+        f"**오류보고**: {len(error_reports)}건"
+    )
     if next_step:
         lines.append(f"- **다음 단계**: {next_step}")
+    lines.append(f"- **현황 상세**: [STATUS.md]({status_link})")
     lines.append("")
 
     # ② 작업내용
@@ -341,31 +435,63 @@ def build_report(date_str: str, status_head: str) -> str:
         lines.append("- (전날 커밋 없음)")
     lines.append("")
 
-    # ③ 이슈
-    lines.append("## 이슈")
+    # ③ 오류현황
+    lines.append("## 오류현황")
+    lines.append("")
+    if error_reports:
+        for rel, name in error_reports:
+            lines.append(f"- [{name}]({gh_url(rel, branch)})")
+    else:
+        lines.append("- (오류보고 문서 없음)")
+    lines.append(
+        f"- [오류보고 허브]({gh_url('docs/04.운영/99.오류보고/README_주제.md', branch)})"
+    )
+    lines.append("")
+
+    # ④ 에이전트현황
+    lines.append("## 에이전트현황")
+    lines.append("")
+    if agent_status:
+        for s in agent_status:
+            lines.append(f"- {s}")
+    else:
+        lines.append("- (활성 태스크 없음 — 클린 상태)")
+    lines.append(f"- [현황(SSOT)]({status_link})")
+    lines.append("")
+
+    # ⑤ 에이전트이슈
+    lines.append("## 에이전트이슈")
     lines.append("")
     if issues:
-        lines.extend(issues)
+        for line in issues:
+            m = re.match(r"- #(\d+) (.*)", line)
+            if m:
+                num, title = m.group(1), m.group(2)
+                lines.append(f"- [#{num}]({gh_issue_url(num)}) {title}")
+            else:
+                lines.append(line)
     else:
         lines.append("- (열린 이슈 없음 — 또는 `gh` 사용 불가)")
     lines.append("")
 
-    # ④ 의사결정필요
-    lines.append("## 의사결정필요")
+    # ⑥ 보스요청작업
+    lines.append("## 보스요청작업")
     lines.append("")
     if decisions:
         for d in decisions:
             lines.append(f"- {d}")
     else:
-        lines.append("- ( STATUS에서 추출된 결정 대기 항목 없음 — 에이전트 보충 필요)")
+        lines.append("- (결정 대기 항목 없음)")
     lines.append("")
 
-    # ⑤ 링크
+    # 링크
     lines.append("## 링크")
     lines.append("")
-    lines.append("- 저장소: https://github.com/jkoogit/llok")
-    lines.append("- 현황(SSOT): docs/STATUS.md")
-    lines.append("- 백로그: docs/03.개발/07.백로그/README_주제.md")
+    lines.append(f"- 저장소: https://github.com/{REPO_SLUG}")
+    lines.append(f"- 현황(SSOT): [STATUS.md]({status_link})")
+    lines.append(
+        f"- 백로그: [README]({gh_url('docs/03.개발/07.백로그/README_주제.md', branch)})"
+    )
     lines.append("")
 
     return "\n".join(lines)
@@ -397,6 +523,11 @@ def main(argv: Optional[list] = None) -> int:
     )
     parser.add_argument("--output", help="보고서를 이 파일로 저장(선택)")
     parser.add_argument("--html-output", help="HTML 보고서를 이 파일로 저장(선택)")
+    parser.add_argument(
+        "--branch",
+        default=DEFAULT_BRANCH,
+        help=f"문서 링크 브랜치(기본: {DEFAULT_BRANCH} — 작업브랜치 지정 가능)",
+    )
     parser.add_argument("--to", help="수신인(기본: SMTP_TO)")
     args = parser.parse_args(argv)
 
@@ -409,7 +540,7 @@ def main(argv: Optional[list] = None) -> int:
 
     # 보고서 생성 (markdown) + HTML 변환
     status_head = collect_status_head()
-    report = build_report(date_str, status_head)
+    report = build_report(date_str, status_head, branch=args.branch)
     title = f"실록셀록(llok) 일일보고 — {date_str}"
     html_body = wrap_html(md_to_html(report), title)
 
