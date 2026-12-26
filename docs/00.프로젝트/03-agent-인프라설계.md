@@ -114,6 +114,50 @@ updated: 2026-12-26
 - `jkub`(PostgreSQL·OCR 우분투 서버) SSH 접속 시 **접속 전·접속 시·작업 종료** 시점에 메일 알림.
 - SSH 자동화는 모니터링·알림 파이프라인 일부로 통합(후속). 연결 필요 시 메일로 미리 보고.
 
+### 3.3 메일 트리거 메커니즘 설계 (`BKL-INFRA-014`·S09-03)
+
+> **성격**: `BKL-INFRA-014` 설계 + 일일보고메일 PoC(Q1=B). 보스 확정(2026-12-26): Q2=A안(일회성+삭제)·플로우 **조회>삭제>생성>처리>대기**·Q4=B(에이전트 측). OpenCode v2 API 기준.
+
+#### 3.3.1 트리거 아키텍처 (피클 오케스트레이션 + OpenCode 세션 위임)
+
+- **피클(Pickle)** = 오케스트레이터(트리거 주체): OpenCode v2 API 호출(조회·삭제·생성·대기). 인증 Basic Auth(`opencode`/`OPENCODE_PASSWORD`—금고).
+- **OpenCode 세션(에이전트)** = 일일보고 작성+SMTP 발송(위임). "처리" 단계에서 에이전트가 수행.
+- **트리거 시점**: 스케줄(매일 아침 7시) 또는 보스 한마디.
+- **서버**: `https://oc.moabona.com/api/...`(OpenCode v2, `/api/...` 경로).
+
+#### 3.3.2 세션 라이프사이클 (조회>삭제>생성>처리>대기)
+
+| 단계 | 주체 | API | 목적 |
+| --- | --- | --- | --- |
+| **① 조회** | 피클 | `GET /api/session?search=ops-daily` | 최근 일일보고 세션 조회 + **최종처리결과 확인**(보스 검증) |
+| **② 삭제** | 피클 | `DELETE /api/session/{id}` | 이전 세션 삭제(남용 방지+KV 캐시 리셋) — **①결과 확보 후 진행**(유실 방지) |
+| **③ 생성** | 피클 | `POST /api/session {title:"ops-daily-YYYY-MM-DD"}` | 신규 세션(**멱등**·KV 캐시 리셋) |
+| **④ 처리** | OpenCode 세션(에이전트) | `POST /api/session/{id}/prompt` "일일보고 메일보고" | 에이전트가 일일보고 작성+SMTP 발송(prompt 큐投入 후 즉시 반환) |
+| **⑤ 대기** | 피클 | `GET /api/session/{id}/message`(폴링) | 결과 확인(**발송 후 조회**—Cloudflare 100초 회피) → 보스 보고 |
+
+#### 3.3.3 세션 명명·조회 규칙
+
+- **title 규칙**: `ops-daily-YYYY-MM-DD`(생성 시 `title` 설정).
+- **조회**: `GET /api/session?search=ops-daily`(title 포함·대소문자 무시·`%`/`_` 와일드카드).
+- **보조 필터**: `directory`(llok 저장소 세션)·`archived`·`limit`/`order`/`cursor`(페이지네이션).
+- **title 사후 변경**: `PATCH /api/session/{id} {title}`(rename).
+
+#### 3.3.4 일일보고 (소스·작성·발송)
+
+- **소스**(선조치건): 저장소 자동 수집 — ①전날 `git log`(커밋 요약) ②`docs/STATUS.md`(완료·다음 단계) ③이슈/PR 상태(`gh`). 보스 제공 시 병행.
+- **작성**: 에이전트가 일일보고 markdown 작성(계획·수행·이슈·백로그·회고 + 링크).
+- **발송**: `scripts/send_mail.py`(SMTP·자격증명 외부 `.env` 로드) — `scripts/daily_report.py`가 작성+발송 실행.
+
+#### 3.3.5 시크릿 (금지선 준수)
+
+- SMTP 자격증명(`SMTP_HOST`·`SMTP_PORT`·`SMTP_USER`·`SMTP_PASSWORD`·`SMTP_FROM`·`SMTP_TO`)은 **외부 `.env`**(저장소 밖)에만.
+- 스크립트·문서·이슈·PR에 비밀값 미포함. 테스트는 성공/실패만 보고.
+
+#### 3.3.6 PoC 범위 (Q1=B)
+
+- ① 설계(본 §3.3) ② `scripts/daily_report.py`(일일보고 작성+SMTP 발송) ③ 트리거 플로우(피클/스케줄 — 보스 실행).
+- 테스트: 에이전트는 일일보고 **작성** 데모(자격증명 불필요). SMTP 발송·트리거는 보스 credentials로 테스트.
+
 ---
 
 ## 4. 도구 저장소 (방향)
