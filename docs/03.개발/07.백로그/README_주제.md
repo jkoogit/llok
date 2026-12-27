@@ -31,7 +31,7 @@ updated: 2026-12-26
 | BKL-INFRA-009 | Whisper `medium` 1분 한국어 샘플 전사 속도 측정 (실시간 0.5배 이내 확인, 이슈 #5 항목 6) | P1 | [Whisper STT 설치 가이드 4.1](/docs/04.운영/02.매뉴얼/04.llok_우분투_Whisper_STT_설치가이드.md) | 대기 (보스) | 보스 |
 | BKL-PLAN-001 | 1차 계획(핵심 수직 슬라이스) 상세화 | P0 | [0차 계획](/docs/03.개발/02.계획/261219_0차계획_하네스_인프라_표준기반_구축.md) · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | **완료** (2026-12-20, PR #17) | PM |
 | BKL-PLAN-002 | PRD 열린 질문 Q-01~Q-07 결정 정리 | P1 | [PRD 9장](/docs/00.프로젝트/01-prd-초안.md) | 대기 (Q-01·Q-03·Q-04 확정, Q-02·Q-05~Q-07 남음) | 보스/PM |
-| BKL-DATA-001 | llok 도메인 ERD·테이블 정의(수집 항목·타임라인·스냅샷·STT·동기화) | P1 | [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차 1P-01 포함) | 빌더 |
+| BKL-DATA-001 | llok 도메인 ERD·테이블 정의(수집 항목·타임라인·스냅샷·STT·동기화) | P1 | [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | **완료** (2026-12-28, S10-02 PR #74 — `01-데이터설계.md` 신설) | 빌더 |
 | BKL-DATA-002 | RLS 정책 초안 및 `app.current_user_id` 설정 방식 확정 | P1 | [데이터 표준 5.4](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (3차) | 빌더/PM |
 | BKL-DATA-003 | 오프라인 동기화용 메타 컬럼(`sync_state_code` 등) 상세 정의 | P2 | [데이터 표준 5.6](/docs/02.설계/07.데이터/00.데이터표준정의서.md) | 대기 (1차) | 빌더 |
 | BKL-DATA-004 | UUID v7 기술 검증 PoC — Go(`google/uuid`) 생성·정렬, Kotlin 생성, Android Room 호환 (이슈 #5 항목 6) | P1 | 이슈 #5 · [데이터 표준](/docs/02.설계/07.데이터/00.데이터표준정의서.md) · [UUID v7 PoC](/docs/05.학습/03.실험/01.UUID_v7_PoC.md) | **완료** (2026-12-20, PR #19) | 빌더 |
@@ -54,7 +54,7 @@ updated: 2026-12-26
 | BKL-INFRA-012 | **UTF-8 인코딩 통일(툴체인)** — 파일은 이미 UTF-8(70/70 검증), Windows cp949 툴체인 문제. ①`test_check_harness.py` `subprocess.run`에 `encoding="utf-8"` + 자식 `PYTHONIOENCODING=utf-8` 강제 ②테스트 헬퍼 `write`에 `newline=""`(CRLF 변환 방지) ③`.gitattributes` 신설(`* text=auto eol=lf`) ④**근본 원인**: `check_harness.py` `main()` stdout/stderr UTF-8 reconfigure(이모지 cp949 크래시 해결) ⑤(선택) `PYTHONUTF8=1` 가이드는 근본 해결로 생략. Windows 로컬 단위테스트 70/70 통과 + check_harness 오류 0건. 보스 결정 B안(2026-12-23): 별도 태스크로 분리 → S07-01 수행 | P2 | [P30 리뷰 §4](/docs/03.개발/05.리뷰/261223_리뷰-P30_아이디어통합절차-IIP정립.md) · [이슈 #34](https://github.com/jkoogit/llok/issues/34) | **완료** (2026-12-23, [PR #35](https://github.com/jkoogit/llok/pull/35)) | 로모/빌더 |
 | BKL-INFRA-013 | **base=`dev` 자동 검증 CI 게이트** — `task/*` PR의 base가 `dev`인지 CI에서 강제 검사(선택 강화). 현행은 에이전트 의무 검증([루프전략 §7.12](/docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md) 조항 2)으로 충분, CI 게이트는 이중 방어 | P2 | [P51 리뷰 후속](/docs/03.개발/05.리뷰/261224_리뷰-P51_base_dev_강제_조항_명문화.md) · [이슈 #50](https://github.com/jkoogit/llok/issues/50) | 대기 | 로모/빌더 |
 | BKL-INFRA-014 | **메일 트리거 메커니즘** — 이메일 수신/발송으로 에이전트 작업 트리거·알림. `BKL-INFRA-010`(Gmail SMTP 앱 비밀번호·2SV, 보스 실행) 선행 필요. 다음 세션 태스크 후보(보스 지시 2026-12-25) | P1 | [이슈 #22](https://github.com/jkoogit/llok/issues/22)(`BKL-INFRA-010` 출처) · [에이전트 인프라 설계](/docs/00.프로젝트/03-agent-인프라설계.md) | **완료** (2026-12-26, S09-03 — 설계 §3.3+일일보고 PoC+피클 트리거 루틴 가동+SMTP 발송 테스트 성공, 보스 확인) | 보스/로모 |
-| BKL-GO-003 | **`server/go.mod` 제안 버전 적용** — `go 1.27`→`1.27.0`(전체 semver) 교정 + `toolchain go1.27.5` 옵션. 1P-01 의존성 추가 시 보스 승인 후 적용(학습 문서 `050203` 제안 기반) | P2 | [050203 개념 문서](/docs/05.학습/02.개념/03.Go_모듈_버전_사례조사.md) · [이슈 #55](https://github.com/jkoogit/llok/issues/55) | 대기 (1P-01 적용) | 빌더 |
+| BKL-GO-003 | **`server/go.mod` 제안 버전 적용** — `go 1.27`→`1.27.0`(전체 semver) 교정 + `toolchain go1.27.5` 옵션. 1P-01 의존성 추가 시 보스 승인 후 적용(학습 문서 `050203` 제안 기반) | P2 | [050203 개념 문서](/docs/05.학습/02.개념/03.Go_모듈_버전_사례조사.md) · [이슈 #55](https://github.com/jkoogit/llok/issues/55) | **완료** (2026-12-28, S10-02 PR #74 별도 커밋) | 빌더 |
 
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
