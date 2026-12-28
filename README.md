@@ -38,5 +38,5 @@ python3 scripts/check_harness.py
 
 - 이슈 제목: `[NNNN-TYPE] 요약` (`PLAN`·`FEAT`·`FIX`·`INFRA`·`DOCS`)
 - 작업 브랜치: `task/S{세션}-{태스크순번}-{DEVICE}` (예: `task/S01-01-JKWS`) → 태스크 PR `[NNNN-NN] 요약` → `dev`
-- 승급 PR: `[NNNN-승급] dev→stg …` (열린 승급 PR 1개 재사용·merge commit·CI 초록 후 머지), `stg → main`은 계획 종료 시 보스 승인 후에만
+- 승급: `#태스크승급` = **fast-forward push**(`git push origin dev:stg`, `stg HEAD == dev HEAD`), `stg → main`은 계획 종료 시 보스 승인 후에만
 - 규칙 전문: [03.브랜치_및_배포관리정책.md](docs/01.정책/01.결정/03.브랜치_및_배포관리정책.md) · 하네스 접두어·순서: [하네스 전략 7장](docs/03.개발/01.AI/01.역할기반_하네스_및_루프전략.md)
