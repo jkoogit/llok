@@ -1,0 +1,73 @@
+# ============================================================================
+# go-ci.yml — Go 테스트 CI (1P-02)
+#
+# 【보스 등록 안내】
+#   이 파일은 초안이다. 보스가 GitHub 웹에서
+#   `.github/workflows/go-ci.yml` 로 등록한다(1차 계획 §1P-02 —
+#   "CI 테스트 job(Go go test) 추가분도 같은 방식으로 보스에게 전달").
+#
+# 【동작】
+#   PR(dev/stg/main) + push(dev/stg/main) 시 server/ Go 모듈의
+#   gofmt 검사·go vet·go test 를 실행한다. harness.yml(문서 검사)과
+#   별개로 코드 품질 게이트를 담당한다.
+#
+# 【비고】
+#   Android 테스트 job은 1P-03(안드로이드 골격) 이후 같은 방식으로 추가한다.
+# ============================================================================
+name: go-ci
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  push:
+    branches:
+      - dev
+      - stg
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go-test:
+    name: gofmt + vet + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - name: Check gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
