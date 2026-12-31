@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 실록셀록 심플 마크: 서기(書) 형태 추상화 — 골격용 최소 아이콘 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,34h40v4h-40zM34,42h40v4h-40zM34,50h28v4h-28zM34,58h40v4h-40zM34,66h28v4h-28zM34,74h40v4h-40z" />
+</vector>
