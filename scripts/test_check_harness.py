@@ -538,6 +538,100 @@ class TestRule6MaxDepth(FixtureTestCase):
         self.assert_no_error_contains(errors, "문서 폴더 깊이")
 
 
+class TestRule7CjkContamination(FixtureTestCase):
+    """규칙 7: CJK(한자·일본어·태국어·인도어 등) 혼입 검사."""
+
+    def test_standalone_cjk_is_error(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("본문에 한자 过程中가 혼입되었다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+        self.assert_error_contains(errors, "过程")
+
+    def test_hangul_cjk_paren_pattern_is_allowed(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("자체 점검(自检)은 핵심 개념이다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_no_error_contains(errors, "CJK 혼입")
+
+    def test_cjk_without_korean_explanation_is_error(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("自检(自己確認)는 중국어 표현이다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+
+    def test_japanese_hiragana_is_error(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("본문에ひらがなが混입되었다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+
+    def test_japanese_katakana_is_error(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("본문에カタカナが混입되었다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+
+    def test_thai_is_error(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("본문에สวัสดี가混入되었다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+
+    def test_english_latin_is_not_flagged(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("This is English text with numbers 123 and symbols !@#."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_no_error_contains(errors, "CJK 혼입")
+
+    def test_cjk_in_code_block_is_ignored(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("```\n过程中\n```\n"),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_no_error_contains(errors, "CJK 혼입")
+
+    def test_cjk_in_inline_code_is_ignored(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("인라인 `过程中` 코드는 무시한다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_no_error_contains(errors, "CJK 혼입")
+
+    def test_multiple_cjk_in_one_line_reports_once(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("过程과 中復이 같은 줄에 있다."),
+        )
+        checked, extra, errors = self.run_checks()
+        cjk_errors = [e for e in errors if "CJK 혼입" in e]
+        self.assertEqual(len(cjk_errors), 1)
+
+    def test_korean_cjk_paren_with_mixed_content_is_allowed(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("한자 표기(自己確認 등) 침입을 방지한다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_no_error_contains(errors, "CJK 혼입")
+
+
 class TestExtraLinksOption(FixtureTestCase):
     def test_default_does_not_check_agents_or_skills(self):
         self.write("AGENTS.md", "# 헌법\n\n[없음](./none.md)\n")
