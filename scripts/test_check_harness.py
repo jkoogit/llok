@@ -539,7 +539,7 @@ class TestRule6MaxDepth(FixtureTestCase):
 
 
 class TestRule7CjkContamination(FixtureTestCase):
-    """규칙 7: CJK(한자·일본어·태국어·인도어 등) 혼입 검사."""
+    """규칙 7: CJK(한자·일본어·태국어·데바나가리 등) 혼입 검사 — 통일 룰셋."""
 
     def test_standalone_cjk_is_error(self):
         self.write(
@@ -550,13 +550,15 @@ class TestRule7CjkContamination(FixtureTestCase):
         self.assert_error_contains(errors, "CJK 혼입")
         self.assert_error_contains(errors, "过程")
 
-    def test_hangul_cjk_paren_pattern_is_allowed(self):
+    def test_hangul_cjk_paren_without_backtick_is_blocked(self):
+        # S13 통일 룰셋: 백틱 없는 `한글(한자)` 괄호 주석 — 차단(괄호 예외 폐지).
         self.write(
             "docs/00.프로젝트/01-prd.md",
             make_doc("자체 점검(自检)은 핵심 개념이다."),
         )
         checked, extra, errors = self.run_checks()
-        self.assert_no_error_contains(errors, "CJK 혼입")
+        self.assert_error_contains(errors, "CJK 혼입")
+        self.assert_error_contains(errors, "自")
 
     def test_cjk_without_korean_explanation_is_error(self):
         self.write(
@@ -623,13 +625,49 @@ class TestRule7CjkContamination(FixtureTestCase):
         cjk_errors = [e for e in errors if "CJK 혼입" in e]
         self.assertEqual(len(cjk_errors), 1)
 
-    def test_korean_cjk_paren_with_mixed_content_is_allowed(self):
+    def test_hangul_cjk_paren_with_mixed_content_is_blocked(self):
+        # S12 회고 Try #5 회귀 케이스: 한글·영문과 섞인 괄호 끝 CJK 혼입 — 차단.
         self.write(
             "docs/00.프로젝트/01-prd.md",
-            make_doc("한자 표기(自己確認 등) 침입을 방지한다."),
+            make_doc("확인(설치済み) 같은 혼입은 차단한다."),
         )
         checked, extra, errors = self.run_checks()
-        self.assert_no_error_contains(errors, "CJK 혼입")
+        self.assert_error_contains(errors, "CJK 혼입")
+        self.assert_error_contains(errors, "済")
+
+    def test_paren_end_mixed_cjk_agp_example_is_blocked(self):
+        # S12 허점 발견 당시 예시 케이스 — 통일 룰셋에서도 차단 유지.
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("확인(AGP 최소·로컬 설치済み) 같은 혼입은 차단한다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+        self.assert_error_contains(errors, "済")
+
+    def test_devanagari_is_error(self):
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("본문에नमस्ते가混入되었다."),
+        )
+        checked, extra, errors = self.run_checks()
+        self.assert_error_contains(errors, "CJK 혼입")
+
+    def test_error_message_format(self):
+        # 오류 문구 형식:
+        # "CJK 혼입: '<문자>' (주변: '<컨텍스트>') — 코드블록·인라인 백틱(`...`) 외 사용 금지"
+        self.write(
+            "docs/00.프로젝트/01-prd.md",
+            make_doc("본문에 过程이 있다."),
+        )
+        checked, extra, errors = self.run_checks()
+        cjk_errors = [e for e in errors if "CJK 혼입" in e]
+        self.assertEqual(len(cjk_errors), 1)
+        self.assert_error_contains(cjk_errors, "01-prd.md:")
+        self.assert_error_contains(cjk_errors, "CJK 혼입: '过'")
+        self.assert_error_contains(
+            cjk_errors, "코드블록·인라인 백틱(`...`) 외 사용 금지"
+        )
 
 
 class TestExtraLinksOption(FixtureTestCase):
