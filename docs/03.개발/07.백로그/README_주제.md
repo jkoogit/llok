@@ -1,7 +1,7 @@
 ---
 status: draft
 title: 백로그 주제 허브
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 
 # 07.백로그 — 주제 허브
@@ -56,6 +56,7 @@ updated: 2026-12-30
 | BKL-INFRA-014 | **메일 트리거 메커니즘** — 이메일 수신/발송으로 에이전트 작업 트리거·알림. `BKL-INFRA-010`(Gmail SMTP 앱 비밀번호·2SV, 보스 실행) 선행 필요. 다음 세션 태스크 후보(보스 지시 2026-12-25) | P1 | [이슈 #22](https://github.com/jkoogit/llok/issues/22)(`BKL-INFRA-010` 출처) · [에이전트 인프라 설계](/docs/00.프로젝트/03-agent-인프라설계.md) | **완료** (2026-12-26, S09-03 — 설계 §3.3+일일보고 PoC+피클 트리거 루틴 가동+SMTP 발송 테스트 성공, 보스 확인) | 보스/로모 |
 | BKL-GO-003 | **`server/go.mod` 제안 버전 적용** — `go 1.27`→`1.27.0`(전체 semver) 교정 + `toolchain go1.27.5` 옵션. 1P-01 의존성 추가 시 보스 승인 후 적용(학습 문서 `050203` 제안 기반) | P2 | [050203 개념 문서](/docs/05.학습/02.개념/03.Go_모듈_버전_사례조사.md) · [이슈 #55](https://github.com/jkoogit/llok/issues/55) | **완료** (2026-12-28, S10-02 PR #74 별도 커밋) | 빌더 |
 | BKL-INFRA-015 | **Watchtower 자동 갱신 연동** — GHCR 푸시 시 서버 컨테이너 자동 갱신(라벨 부여+감시 검증). 1P-02에서는 **보류**(보스 결정 2026-12-30 — 서버에 Watchtower 설치되어 있으나 일단 로컬베이스 수동 반영). 후속 태스크에서 연동+검증. 관련: GHCR 패키지 가시성(public 권장)·`deploy/*.yml` 워크플로 등록은 보스 액션 | P2 | [이슈 #77](https://github.com/jkoogit/llok/issues/77) · [030301 빌드및실행](/docs/03.개발/03.구현/01-빌드및실행.md) | 대기 (후속 태스크) | 보스/빌더 |
+| BKL-AI-007 | **공통 OCR 비동기 연동·장애복구** — 사진 속 글자를 `jkPdfOcr` 공통 OCR 엔진(`control/` API)에 비동기로 접수해 받는다. 5단계 상태(`queued`·`waiting_storage`·`processing`·`done`·`failed`) · NAS 단절 지연 처리 4원칙(마운트 선검사·DB 큐 지수 백오프 `1m → 5m → 15m → 30m`·`.part`→`rename` 원자 저장·크기별 지연 처리) · `uploading` 선예약·`idempotency_key`·`webhook_outbox`·`GET /jobs/{job_id}` 재접속 복구 · `svc_ocr`(`source`/`output`/`archive`) · `svc_files/llok`와 계정 `worker_ocr`/`worker_file` 구조. **완료(`done`) 후 이동: 하루 기록 본문 채우기**(기록 초안에 OCR 본문을 채워 넣기) | P2 | [공통 OCR 비동기 연동·장애복구 설계](https://github.com/jkoogit/jkPdfOcr/blob/stg/docs/02.%EC%84%A4%EA%B3%84/02.%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98/270102_%EA%B3%B5%ED%86%B5_OCR_%EB%B9%84%EB%8F%99%EA%B8%B0_%EC%97%B0%EB%8F%99_%EB%B0%8F_%EC%9E%A5%EC%95%A0%EB%B3%B5%EA%B5%AC_%EC%84%A4%EA%B3%84.md) · [jkPdfOcr #42](https://github.com/jkoogit/jkPdfOcr/issues/42) | 대기 (2차 이후 — 사진 OCR 연동 시) | 보스/빌더 |
 
 | 일자 | 세션 | 태스크 | 작업자 | 작업내용 | 생성에이전트 | 모델 | 참고문서 | 비고 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -79,3 +80,4 @@ updated: 2026-12-30
 | 2026-12-26 | S09 (OPC) | P61 | 로모 | `BKL-INFRA-010` 완료(2026-12-25 발송 테스트 성공 — 발신 `hmjo2022@gmail.com`, 보스 확인)·`BKL-INFRA-014` 진행중(S09-03, 선행 충족) 갱신 | 로모 | Qwen4-35B-A3B | [이슈 #61](https://github.com/jkoogit/llok/issues/61) · [에이전트 인프라 설계](/docs/00.프로젝트/03-agent-인프라설계.md) | [0061-03] |
 | 2026-12-26 | S09 (OPC) | P62 | 로모 | `BKL-INFRA-014` 완료(2026-12-26) — 메일 트리거 메커니즘 설계 §3.3+일일보고 PoC(`send_mail.py`·`daily_report.py`)+피클 트리거 루틴 가동(조회>삭제>생성>처리)+SMTP 발송 테스트 성공(보스 확인) | 로모 | Qwen4-35B-A3B | [이슈 #61](https://github.com/jkoogit/llok/issues/61) · [인프라 설계 §3.3](/docs/00.프로젝트/03-agent-인프라설계.md) | [0061-03] |
 | 2026-12-30 | S11 (OPC) | P78 | 로모 | `BKL-GO-001` 완료(2026-12-30, S11-01 PR #78 — Go API 골격+CI 초안)·`BKL-INFRA-015`(Watchtower 자동 갱신 연동) 등록 — 보스 결정 2026-12-30 보류 이관 | 로모 | Qwen4-35B-A3B | [이슈 #77](https://github.com/jkoogit/llok/issues/77) · [030301 빌드및실행](/docs/03.개발/03.구현/01-빌드및실행.md) | [0077-01] |
+| 2027-01-02 | P02-03 | - | Pickle | `BKL-AI-007` 공통 OCR 비동기 연동·장애복구 등록 — `jkPdfOcr` 공통 OCR 엔진(`control/` API) 5단계 상태·NAS 단절 지연 처리 4원칙·`uploading` 선예약·`idempotency_key`·`webhook_outbox`·`GET /jobs/{job_id}` 재접속 복구, 완료(`done`) 후 "하루 기록 본문 채우기" 매핑 | Pickle | - | [공통 OCR 비동기 연동·장애복구 설계](https://github.com/jkoogit/jkPdfOcr/blob/stg/docs/02.%EC%84%A4%EA%B3%84/02.%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98/270102_%EA%B3%B5%ED%86%B5_OCR_%EB%B9%84%EB%8F%99%EA%B8%B0_%EC%97%B0%EB%8F%99_%EB%B0%8F_%EC%9E%A5%EC%95%A0%EB%B3%B5%EA%B5%AC_%EC%84%A4%EA%B3%84.md) | [jkPdfOcr #42](https://github.com/jkoogit/jkPdfOcr/issues/42) |

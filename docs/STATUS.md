@@ -1,7 +1,7 @@
 ---
 status: draft
 title: 실록셀록 프로젝트 현황 (SSOT)
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 
 # 실록셀록(llok) 프로젝트 현황 — SSOT
@@ -143,6 +143,7 @@ updated: 2026-12-30
 | BKL-AND-001 | Android 프로젝트 골격·Gradle 버전 카탈로그·Compose 설정 — **1차 포함**(1P-03) | P1 | 대기 (1차 포함, 1P-03) |
 | BKL-GO-001 | Go API 골격·CI(빌드/테스트 job) 추가 — **1차 포함**(1P-02) | P1 | **완료** (2026-12-30, S11-01 PR #78 — 골격+CI 초안, 등록은 보스 액션) |
 | BKL-DES-001 | 디자인 토큰(Color/Type/Spacing)·화면 목록(`SCR-XXX`) 문서 | P2 | 대기 (1차 기능 후 — 1차는 Material 3 기본 스캐폴드) |
+| BKL-AI-007 | 공통 OCR 비동기 연동·장애복구 — `jkPdfOcr` `control/` API 5단계 상태·NAS 단절 지연 처리 4원칙·`uploading` 선예약·`idempotency_key`·`webhook_outbox`·`GET /jobs/{job_id}` 재접속 복구, 완료 후 "하루 기록 본문 채우기" | P2 | 대기 (2차 이후 — 사진 OCR 연동 시) |
 
 > 전체 목록은 [docs/03.개발/07.백로그/README_주제.md](/docs/03.개발/07.백로그/README_주제.md)에 있다.
 
@@ -247,3 +248,4 @@ updated: 2026-12-30
 | 2026-12-29 | S10 (OPC) | - | 로모 | S10 `#세션프롬프트`: 다음 세션(S11) 태스크 확정 — **1P-02 Go API 골격·CI·Docker/Watchtower 배포**(메인, 1차 구현 연속) + 보조 옵션 **BKL-INFRA-011 CJK 혼입 검사 자동화**(S10-03, 보스 판단). STATUS §4 확정 갱신, 세션 프롬프트 작성·인계. 세션 종료 | 로모 | Qwen4-35B-A3B | [STATUS §4](/docs/STATUS.md) · [1차 계획](/docs/03.개발/02.계획/261220_1차계획_핵심수직슬라이스_구축.md) | [0016-01] |
 | 2026-12-30 | S11 (OPC) | P78 | 로모 | S11-01 `#태스크시작`→`#태스크처리`→`#태스크정리`+승급: **1P-02 Go API 골격·CI·Docker 배포** — 이슈 #77·PR #78(base=`dev`), 보스 인터뷰 6사안 확정(Q1=A·Q2=C·Q3=A·Q4=Watchtower 보류·Q5=A1·Q6=B1). `server/internal/config`·`httpapi`·`store`·`cmd/llok-api` + `Dockerfile`·`.dockerignore` + `deploy/` CI 초안 + `_docker` compose 정리(저장소 밖). 학습 문서 `050204`·구현 문서 `030301` 신설·`040203` 갱신. 정리: 리뷰 [P78](/docs/03.개발/05.리뷰/261230_리뷰-P78_1P-02_GoAPI_도커배포.md)+허브 연결, STATUS §1·§3·§4·§5·§7 반영, 백로그(`BKL-GO-001` 완료·`BKL-INFRA-015` 등록), check_harness 0건(87문서)+단위테스트 70/70+CJK 0건. PR #78 `dev` 머지 → `stg` 승급(승인 불필요). 보스 액션(퇴근 후): GHCR public·워크플로 등록·compose 반영 | 로모 | Qwen4-35B-A3B | [이슈 #77](https://github.com/jkoogit/llok/issues/77) · [PR #78](https://github.com/jkoogit/llok/pull/78) · [P78 리뷰](/docs/03.개발/05.리뷰/261230_리뷰-P78_1P-02_GoAPI_도커배포.md) · [030301 빌드및실행](/docs/03.개발/03.구현/01-빌드및실행.md) | [0077-01] |
 | 2026-12-31 | S13 (OPC) | - | 로모 | S13: CJK 방지 통일 룰셋 반영 (jkPdfOcr P01-02-12 통일) — 괄호 예외 폐지(`ALLOWED_CJK_PAREN_RE` 삭제)·코드블록·인라인 백틱(`...`)만 허용, 잔여 CJK 하드 오류 + docstring 한자 오타(`硬性`→하드) 정정 + 단위테스트 통일 룰셋 갱신 + 기존 문서 혼입 10건 백틱 정정 — S12 회고 Try #5 해소 | OpenCode | Qwen4-35B | - | 태스크정리 |
+| 2027-01-02 | P02-03 | - | Pickle | 공통 OCR 비동기 연동·장애복구 백로그 `BKL-AI-007` 등록 — §5 백로그 요약 연동 갱신(`jkPdfOcr` `control/` API 5단계 상태·NAS 단절 4원칙·`uploading` 선예약·`idempotency_key`·`webhook_outbox`·`GET /jobs/{job_id}` 재접속 복구, 완료 후 "하루 기록 본문 채우기") | Pickle | - | [공통 OCR 비동기 연동·장애복구 설계](https://github.com/jkoogit/jkPdfOcr/blob/stg/docs/02.%EC%84%A4%EA%B3%84/02.%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98/270102_%EA%B3%B5%ED%86%B5_OCR_%EB%B9%84%EB%8F%99%EA%B8%B0_%EC%97%B0%EB%8F%99_%EB%B0%8F_%EC%9E%A5%EC%95%A0%EB%B3%B5%EA%B5%AC_%EC%84%A4%EA%B3%84.md) · [jkPdfOcr #42](https://github.com/jkoogit/jkPdfOcr/issues/42) | 문서 전용 PR |
